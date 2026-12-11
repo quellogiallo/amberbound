@@ -12,11 +12,11 @@ PZ.CONFIG = {
 
   // AUDIO. Per usare un tuo suono per la scatola musicale: metti il file nella cartella "audio" e scrivi qui il nome,
   // per esempio  scatolaMusicale: 'audio/scatola-musicale.mp3'.  Con null suona un suono di prova generato dal gioco.
-  // (fase 28) COLONNA SONORA della corsa: "AMBRA e OCCHI ADDOSSO" (versione videogioco), dal secondo 3:52 della canzone
-  // (file audio/colonna-corsa.mp3: il suo secondo 0 è 3:52). loopDa/loopA: il loop, in secondi del file (4:02.290 e
-  // 7:27.090 della canzone = 64 battute a 75 BPM); battito0: un battere (per lampioni, insegne e frammenti a tempo).
-  // volume: rispetto al volume generale (la musica è protagonista).
-  audio: { colonna: { file: 'audio/colonna-corsa.mp3', loopDa: 10.29, loopA: 215.09, bpm: 75, battito0: 10.29, volume: 0.759 },
+  // (fase 119) COLONNA SONORA della corsa: "OCCHI ADDOSSO" (versione videogioco, file nuovo). Il brano parte sul battere
+  // e dura 32 battute esatte a 75 BPM (0 -> 102,4 s): il loop è l'intero brano (la coda quasi muta dopo è tolta).
+  // battito0: un battere (per lampioni, insegne e frammenti a tempo). volume: rispetto al volume generale; il file nuovo
+  // è circa 3,5 dB più piano del vecchio, per questo il volume è più alto (prima 0.759)
+  audio: { colonna: { file: 'audio/colonna-corsa.mp3', loopDa: 0, loopA: 102.4, bpm: 75, battito0: 0, volume: 1.0 },
     // (fase 35) il pezzo a parte della O Ave Maria è tolto (null): durante il volo continua la colonna principale
     aveMaria: null, volumeAveMaria: 0.475,
     // (fase 42) la musica della cameretta (loop cupo); (fase 43) mentre suona il carillon si interrompe

@@ -340,7 +340,7 @@ PZ.creaIntro = function (ctx) {
     // (fase 37) il kick (proprio a 4:02.290, misurato sul file) deve cadere nell'istante in cui sale in sella: la musica
     // parte prima di quanto ritarda l'uscita audio del dispositivo, senza dissolvenza, un soffio prima del colpo
     const lat = PZ.audio.latenza ? PZ.audio.latenza() : 0;
-    if (t >= T.sella - lat && !suoni.musica) { suoni.musica = true; if (PZ.audio.colonna) PZ.audio.colonna.avvia(PZ.audio.colonna.loopDa() - 0.004, true); }
+    if (t >= T.sella - lat && !suoni.musica) { suoni.musica = true; if (PZ.audio.colonna) PZ.audio.colonna.avvia(Math.max(0, PZ.audio.colonna.loopDa() - 0.004), true); }
     if (t > T.chiusa - 0.05) suona('chiusa', 'portaChiude');
 
     // --- bici: ferma sul cavalletto; dalla spinta parte forte, scende dal marciapiede e va al centro della strada ---
