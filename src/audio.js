@@ -62,7 +62,13 @@ PZ.audio = (function () {
         try {
           if (!mix) mix = PZ.audio && PZ.audio.collega ? PZ.audio.collega(el) : { imposta: function (v) { try { el.volume = v; } catch (x) {} } };
           if (iv) { clearInterval(iv); iv = null; }
-          mix.imposta(vol());
+          // (fase 120) IL CLICK ALL'INIZIO: il volume resta a zero finché il file non sta davvero suonando, poi entra in
+          // 0,12 s. Così il primo istante (l'accensione dell'audio del telefono, il primo pezzo del file) non scatta
+          if (mix.entra) {
+            mix.imposta(0);
+            const suonaOra = function () { el.removeEventListener('playing', suonaOra); if (suona) mix.entra(vol(), 0.12); };
+            el.addEventListener('playing', suonaOra);
+          } else mix.imposta(vol());
           try { el.currentTime = 0; } catch (e) {}
           suona = true;
           const p = el.play(); if (p && p.catch) p.catch(function () { suona = false; });   // bloccato: si riprova al gesto dopo
@@ -1393,7 +1399,13 @@ PZ.audio = (function () {
       if (ctx && location.protocol !== 'file:') {
         try { const src = ctx.createMediaElementSource(el); g = ctx.createGain(); g.gain.value = 0; src.connect(g); g.connect(limite); el.volume = 1; } catch (e) { g = null; }
       }
-      return { imposta: function (v) { v = Math.max(0, Math.min(1, v)); if (g) g.gain.setTargetAtTime(v, ctx.currentTime, 0.02); else { try { el.volume = v; } catch (e) {} } } };
+      return { imposta: function (v) { v = Math.max(0, Math.min(1, v)); if (g) g.gain.setTargetAtTime(v, ctx.currentTime, 0.02); else { try { el.volume = v; } catch (e) {} } },
+        // (fase 120) da zero al volume v in "sec" secondi, partendo adesso (un'entrata morbida, senza scatto)
+        entra: function (v, sec) {
+          v = Math.max(0, Math.min(1, v));
+          if (g) { const t = ctx.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + sec); }
+          else { try { el.volume = v; } catch (e) {} }
+        } };
     },
     // (fase 42) vero mentre il carillon sta suonando (la musica della cameretta si abbassa)
     carillonSuona: function () { return !!(carillon && !carillon.paused && !carillon.ended); },
