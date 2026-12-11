@@ -436,7 +436,9 @@
       const C = CONFIG.audio.cameretta; if (!C || !C.file || stanzaMus.el || !stanzaMus.pronto) return;
       const e = stanzaMus.pronto; stanzaMus.el = e;
       stanzaMus.mix = PZ.audio.collega ? PZ.audio.collega(e) : { imposta: function (v) { try { e.volume = v; } catch (x) {} } };
-      stanzaMus.vol = Math.min(1, CONFIG.audio.volume * (C.volume || 0.6)) * 0.6; stanzaMus.mix.imposta(stanzaMus.vol);
+      // (fase 120) parte da volume zero e sale morbida (il timer qui sotto la porta al pieno in circa mezzo secondo):
+      // il file attacca già forte nel primo istante e prima si sentiva un click
+      stanzaMus.vol = 0; stanzaMus.mix.imposta(0);
       try { const p = e.play(); if (p && p.catch) p.catch(function () {}); } catch (x) {}
       stanzaMus.timer = setInterval(function () {
         const e = stanzaMus.el; if (!e) return;
