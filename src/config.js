@@ -17,8 +17,9 @@ PZ.CONFIG = {
   // (fase 119b) Nel file audio/colonna-corsa.mp3 il brano parte a 1,0 s: davanti c'è l'ultimo secondo del brano (e dopo
   // i primi 0,4 s), così il KICK iniziale non cade sul primo istante del file, che su alcuni telefoni (iPhone) esce
   // attenuato o in ritardo. loopDa/loopA = 1,0 -> 103,4 (32 battute). battito0: un battere (per lampioni, insegne e
-  // frammenti a tempo). volume: il file nuovo è circa 3,5 dB più piano del vecchio, per questo è più alto (prima 0.759)
-  audio: { colonna: { file: 'audio/colonna-corsa.mp3', loopDa: 1.0, loopA: 103.4, bpm: 75, battito0: 1.0, volume: 1.0 },
+  // frammenti a tempo). (fase 121) il file è masterizzato (+4,4 dB con limitatore) allo stesso volume della colonna
+  // precedente (circa -11 LUFS, picco -1 dB): per questo volume torna 0.759 come prima
+  audio: { colonna: { file: 'audio/colonna-corsa.mp3', loopDa: 1.0, loopA: 103.4, bpm: 75, battito0: 1.0, volume: 0.759 },
     // (fase 35) il pezzo a parte della O Ave Maria è tolto (null): durante il volo continua la colonna principale
     aveMaria: null, volumeAveMaria: 0.475,
     // (fase 42) la musica della cameretta (loop cupo); (fase 43) mentre suona il carillon si interrompe
