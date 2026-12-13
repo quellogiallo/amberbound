@@ -23,7 +23,7 @@ PZ.CONFIG = {
     // (fase 35) il pezzo a parte della O Ave Maria è tolto (null): durante il volo continua la colonna principale
     aveMaria: null, volumeAveMaria: 0.475,
     // (fase 42) la musica della cameretta (loop cupo); (fase 43) mentre suona il carillon si interrompe
-    cameretta: { file: 'audio/cameretta-loop.mp3', volume: 0.49 },   // (fase 44) -18%
+    cameretta: { file: 'audio/cameretta-loop.mp3', volume: 0.39 },   // (fase 44) -18%; (fase 122) -2 dB (prima 0.49)
     // (fase 36) il finale sulla scogliera: Pezzidicarne da 2:44 (rallentato come un nastro se la scena dura di più)
     finale: 'audio/pezzidicarne-finale.mp3', volumeFinale: 0.6,
     scatolaMusicale: 'audio/carillon.mp3',
@@ -32,7 +32,7 @@ PZ.CONFIG = {
     sotterraneo: 'audio/sotterraneo-loop.mp3', volumeSotterraneo: 0.8,
     // (fase 89) la colonna sonora del MENU: "AMBRA soundtrack atto 1" dall'impatto del basso (7,95 s del file originale)
     // fino al terzo tic d'orologio dopo la fine; poi ricomincia dal basso (menuLoop = lunghezza esatta del giro, secondi)
-    menu: 'audio/menu-loop.mp3',  volumeCampanello: 0.07, volumeSfrega: 0.05, volumeMenu: 0.85, menuLoop: 94.9949, volumeCarillon: 0.72,   // (fase 112) -20% (prima 0.9). (fase 70) il file è più forte di 6 dB e il volume al 90%: prima (30%) sul telefono quasi non si sentiva
+    menu: 'audio/menu-loop.mp3',  volumeCampanello: 0.07, volumeSfrega: 0.05, volumeMenu: 0.9,   /* (fase 122) il file del menu ora è masterizzato (+4 dB circa in tutto) */ menuLoop: 94.9949, volumeCarillon: 0.72,   // (fase 112) -20% (prima 0.9). (fase 70) il file è più forte di 6 dB e il volume al 90%: prima (30%) sul telefono quasi non si sentiva
     volume: 0.8,
     // (fase 14) il colpo d'orchestra con l'archetto che stride: quando compare il demone nella scena iniziale e nel
     // jumpscare quando ti prende. Per cambiarlo metti un altro file nella cartella "audio" e scrivi qui il nome.
