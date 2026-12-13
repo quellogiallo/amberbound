@@ -19,7 +19,13 @@ PZ.audio = (function () {
       // "dopo" lo riporta indietro, così il limitatore non alza il volume (in fase 29 lo alzava di ~2,7 dB)
       limite = ctx.createDynamicsCompressor();
       limite.threshold.value = -1; limite.knee.value = 0; limite.ratio.value = 20; limite.attack.value = 0.003; limite.release.value = 0.25;
-      const dopo = ctx.createGain(); dopo.gain.value = 0.9;   // picco massimo in uscita ~0.93 (misurato)
+      const dopo = ctx.createGain(); dopo.gain.value = 0;     // picco massimo in uscita ~0.93 (misurato) con 0.9
+      // (fase 123) IL CLICK DEL PRIMO TOCCO (iPhone, soprattutto in silenzioso): l'uscita parte muta e si apre in 0,15 s
+      // solo quando l'audio del telefono è davvero acceso, così il "colpo" dell'accensione non si sente
+      const apriUscita = function () { const t = ctx.currentTime; dopo.gain.cancelScheduledValues(t); dopo.gain.setValueAtTime(0, t + 0.05); dopo.gain.linearRampToValueAtTime(0.9, t + 0.2); };
+      if (ctx.state === 'running') apriUscita();
+      else { const suStato = function () { if (ctx.state === 'running') { ctx.removeEventListener('statechange', suStato); apriUscita(); } }; ctx.addEventListener('statechange', suStato);
+        const riprova = setInterval(function () { if (ctx.state === 'running') { clearInterval(riprova); if (dopo.gain.value < 0.01) apriUscita(); } }, 250); }
       limite.connect(dopo); dopo.connect(ctx.destination); limiteDopo = dopo;
       master.connect(ovatta); ovatta.connect(limite);
     } catch (e) { ctx = null; }
@@ -36,6 +42,9 @@ PZ.audio = (function () {
   // e fatto partire nell'istante del tocco su "TOCCA PER ENTRARE". (fase 90) Prima era un suono "generato" dal browser:
   // sull'iPhone con il tasto silenzioso attivo restava muto. In più si chiede all'iPhone di trattare il gioco come
   // un lettore musicale (navigator.audioSession, iOS 17+), così il tasto silenzioso non lo zittisce.
+  // (fase 123) l'iPhone va trattato come un lettore musicale fin dall'apertura della pagina (prima di qualsiasi suono):
+  // cambiare il tipo di sessione audio nell'istante del tocco, col telefono in silenzioso, faceva un click
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
   const menuMus = (function () {
     let el = null, mix = null, carica = null, suona = false, iv = null;
     function scarica() {
