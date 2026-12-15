@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>AMBERBOUND · il legame d'Ambra</title>
+<link rel="preload" href="fonts/occhiaddosso.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/occhiaddosso-testo.woff2" as="font" type="font/woff2" crossorigin>
 <style>
   html, body { margin: 0; height: 100%; background: #0d0710; overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; }
   #stage { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); background: #000; overflow: hidden; font-family: monospace; font-weight: bold; }
@@ -85,6 +87,10 @@
      virgola, punto e trattino (i numeri ci sono ma sono vuoti): nelle scritte grandi non usare ! ? ' / né lettere
      accentate, e scrivere i numeri in lettere. Se un numero capita lo stesso, si vede nel font di prima (unicode-range). */
   @font-face { font-family: 'Drunk'; src: url('fonts/drunkfonts.woff') format('woff'); font-display: swap; unicode-range: U+0020, U+002C-002E, U+0041-005A, U+0061-007A; }
+  /* (fase 124) il font di Genos "OCCHI ADDOSSO": il principale (con la O a occhio) per titoli e numeri, la versione
+     Testo per le frasi. Solo menu, caricamenti, classifica del menu e finale: la corsa resta com'è */
+  @font-face { font-family: 'OcchiAddosso'; src: url('fonts/occhiaddosso.woff2') format('woff2'); font-display: block; }
+  @font-face { font-family: 'OcchiAddossoTesto'; src: url('fonts/occhiaddosso-testo.woff2') format('woff2'); font-display: block; }
   #avvio h1, #fine h1, #conto, #passaggio h2, #finale b, #morte h3, #scFine h1 { font-family: 'Drunk', monospace; font-weight: normal; }
   #avvio h1, #fine h1 { font-size: 3em; letter-spacing: .3em; margin: 0 0 .3em .3em; color: #b08e34; text-shadow: .06em .06em 0 #c2487c; }
   /* (fase 49) titolo AMBERBOUND: più stretto (sta nella larghezza del telefono) e il sottotitolo piccolo sotto */
@@ -478,6 +484,24 @@
   #corsa.arcade #morte p { margin: 0; font-size: .8em; }
   #scSblocco { color: #c2487c !important; font-size: .75em !important; letter-spacing: .15em !important; display: none; margin: -.8em 0 1.4em !important; opacity: 1 !important; }
   #scSblocco.vis { display: block; }
+
+  /* (fase 124) OCCHI ADDOSSO: menu (titolo e frasi), caricamenti, classifica del menu, finale della scogliera */
+  #avvio h1.titolo { font-family: 'OcchiAddosso', monospace !important; font-size: 4.2em; letter-spacing: .05em; margin: 0; line-height: 1;
+    -webkit-text-stroke: .018em #000 !important; }
+  #avvio p { font-family: 'OcchiAddossoTesto', monospace !important; font-weight: normal !important; letter-spacing: .08em; font-size: 1.15em; }
+  #avvio p.sottotitolo { font-size: 1.35em; letter-spacing: .14em; }
+  #caricamento p { font-family: 'OcchiAddossoTesto', monospace !important; font-weight: normal !important; font-size: 1.35em; letter-spacing: .1em; }
+  #caricamento .pietraCarica b { font-family: 'OcchiAddosso', monospace !important; font-weight: normal !important; font-size: 1.9em; }
+  #caricamento .titoloCarica { font-style: normal; font-family: 'OcchiAddosso', monospace; color: #ffd21f; font-size: 3.4em; line-height: 1; letter-spacing: .05em;
+    text-shadow: .05em .05em 0 #5a0c22, 0 0 .4em rgba(255, 200, 40, .45); }
+  #classificaMenu h2 { font-family: 'OcchiAddosso', monospace !important; font-size: 3em !important; letter-spacing: .06em !important; }
+  #classificaMenu .classifica { font: normal 1.15em/1.45 'OcchiAddossoTesto', monospace; letter-spacing: .06em; }
+  #finale b, #scFine h1 { font-family: 'OcchiAddosso', monospace !important; -webkit-text-stroke: .018em #000 !important; }
+  #finale b { font-size: 3.6em; letter-spacing: .04em; }
+  #scFine h1 { font-size: 4.6em; letter-spacing: .12em; }
+  #finale span, #finale small, #scFine p, #scAiuto { font-family: 'OcchiAddossoTesto', monospace !important; font-weight: normal !important; }
+  #finale span { font-size: 1.4em; } #scFine p { font-size: 1.1em; } #scAiuto { font-size: 1.1em; }
+  #scFine button { font-family: 'OcchiAddosso', monospace !important; font-weight: normal !important; font-size: 1.35em !important; letter-spacing: .1em !important; }
 </style>
 </head>
 <body>
@@ -485,6 +509,7 @@
      La percentuale conta i file del gioco già arrivati (data-file = quanti sono: aggiornalo se aggiungi un <script>);
      quando la pagina è pronta arriva a 100% e la schermata sfuma. È tutta qui: non dipende da nient'altro del gioco. -->
 <div id="ambraCarica" data-file="51">
+  <b id="ambraCaricaT">AMBERBOUND</b>
   <b id="ambraCaricaN">0%</b>
   <canvas id="ambraPietra" width="300" height="230" aria-hidden="true"></canvas>
 </div>
@@ -492,6 +517,9 @@
   #ambraCarica { position: fixed; inset: 0; z-index: 9999; background: #000; display: flex; flex-direction: column; align-items: center; justify-content: center;
     gap: 14px; transition: opacity .6s; font-family: monospace; font-weight: bold; }
   #ambraCarica.via { opacity: 0; pointer-events: none; }
+  #ambraCaricaT { font-family: 'OcchiAddosso', monospace; font-weight: normal; color: #ffd21f; font-size: 54px; line-height: 1; letter-spacing: .05em; margin-bottom: 4px;
+    text-shadow: 3px 3px 0 #5a0c22, 0 0 16px rgba(255, 200, 40, .45); }
+  #ambraCaricaN { font-family: 'OcchiAddosso', monospace !important; font-weight: normal !important; font-size: 30px !important; }
   #ambraCaricaN { color: #ffd21f; font-size: 22px; letter-spacing: .12em; text-shadow: 2px 2px 0 #5a0c22, 0 0 12px rgba(255, 200, 40, .45); min-width: 4.5em; text-align: center; }
   #ambraPietra { width: 150px; height: 115px; filter: drop-shadow(0 0 10px rgba(255, 190, 30, .5)); }
 </style>
@@ -666,7 +694,7 @@
   <div id="lampoUrto" class="ui"></div>
   <div id="passaggio" class="ui"><h2>LA STRADA</h2><p>Fuori, la città dorme.<br>La pietra è calda nella tasca.</p></div>
   <div id="fine"><h1>AMBRA</h1><p>Fine della scena 1.</p><p>Fuori dalla porta, la notte ti aspetta.<br>(La strada arriva nel prossimo aggiornamento.)</p><button id="ricomincia">RICOMINCIA</button></div>
-  <div id="caricamento"><p>L'hai fatto.<br>Ora non puoi più tornare indietro.</p><div class="pietraCarica"><b>0%</b><canvas width="300" height="230" aria-hidden="true"></canvas></div></div>
+  <div id="caricamento"><p>L'hai fatto.<br>Ora non puoi più tornare indietro.</p><div class="pietraCarica"><i class="titoloCarica">AMBERBOUND</i><b>0%</b><canvas width="300" height="230" aria-hidden="true"></canvas></div></div>
   <div id="menuNero"></div>
   <div id="avvio"><h1 class="titolo">AMBERBOUND</h1><p class="sottotitolo">il legame d'Ambra</p><p>Una cameretta. Una ragazza a terra.<br>Una pietra che brilla.</p>
     <p style="color:#b3a796">Muoviti trascinando il dito sul lato sinistro dello schermo.<br>Vicino a un oggetto compare il pulsante <b style="color:#b08e34">INTERAGISCI</b>.<br><small>(PC: WASD o frecce, E o Spazio)</small></p>
