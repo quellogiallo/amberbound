@@ -40,8 +40,8 @@ PZ.scritte = (function () {
     const m = document.createElement('canvas').getContext('2d');
     let P = px;
     // (fase 104) il font non ha il punto esclamativo: lo disegna a mano (una barra che si stringe in basso e il punto)
-    const largo = function (ch, p) { return ch === '!' ? 0.32 * p : m.measureText(ch).width; };
-    const misura = function (s, p) { m.font = p + 'px Drunk, monospace'; let w = 0; for (let i = 0; i < s.length; i++) w += largo(s[i], p) + sp * p; return w - sp * p; };
+    const largo = function (ch, p) { return m.measureText(ch).width; };   // (fase 126) il font URLO ha il punto esclamativo
+    const misura = function (s, p) { m.font = p + 'px OcchiAddossoUrlo, monospace'; let w = 0; for (let i = 0; i < s.length; i++) w += largo(s[i], p) + sp * p; return w - sp * p; };
     // la parola più lunga deve stare nella larghezza; poi le parole vanno a capo
     const parole = testo.split(' ');
     const lunga = Math.max.apply(null, parole.map(function (w) { return misura(w, P); }));
@@ -53,14 +53,14 @@ PZ.scritte = (function () {
     const W = Math.ceil(larg + 2 * bordo), H = Math.ceil(alt * righe.length + 2 * bordo);
     const c = document.createElement('canvas'); c.width = Math.ceil(W * dpr); c.height = Math.ceil(H * dpr);
     c.style.width = W + 'px'; c.style.height = H + 'px';
-    const g = c.getContext('2d'); g.scale(dpr, dpr); g.font = P + 'px Drunk, monospace'; g.textBaseline = 'alphabetic';
+    const g = c.getContext('2d'); g.scale(dpr, dpr); g.font = P + 'px OcchiAddossoUrlo, monospace'; g.textBaseline = 'alphabetic';
     const scrivi = function (dx, dy, colore) {
       g.fillStyle = colore;
       righe.forEach(function (r, k) {
         let x = (W - misura(r, P)) / 2 + dx; const y = bordo + alt * k + P * 0.86 + dy;
         for (let i = 0; i < r.length; i++) {
-          m.font = P + 'px Drunk, monospace';
-          if (r[i] === '!') {
+          m.font = P + 'px OcchiAddossoUrlo, monospace';
+          if (false) {
             const cx = x + 0.16 * P;
             g.beginPath(); g.moveTo(cx - 0.1 * P, y - 0.74 * P); g.lineTo(cx + 0.1 * P, y - 0.74 * P); g.lineTo(cx + 0.05 * P, y - 0.26 * P); g.lineTo(cx - 0.05 * P, y - 0.26 * P); g.closePath(); g.fill();
             g.fillRect(cx - 0.065 * P, y - 0.16 * P, 0.13 * P, 0.13 * P);
@@ -79,7 +79,7 @@ PZ.scritte = (function () {
   }
   // testo, px = grandezza del font (CSS), larg = larghezza disponibile (CSS), sp = spaziatura tra le lettere (in em)
   function immagine(testo, px, larg, sp) {
-    const pronto = document.fonts && document.fonts.check ? document.fonts.check('20px Drunk') : true;
+    const pronto = document.fonts && document.fonts.check ? document.fonts.check('20px OcchiAddossoUrlo') : true;
     const chiave = testo + '|' + Math.round(px) + '|' + Math.round(larg);
     if (cache[chiave]) return cache[chiave];
     if (!pronto) return null;

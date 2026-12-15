@@ -6,6 +6,7 @@
 <title>AMBERBOUND · il legame d'Ambra</title>
 <link rel="preload" href="fonts/occhiaddosso.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/occhiaddosso-testo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/occhiaddosso-urlo.woff2" as="font" type="font/woff2" crossorigin>
 <style>
   html, body { margin: 0; height: 100%; background: #0d0710; overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; }
   #stage { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); background: #000; overflow: hidden; font-family: monospace; font-weight: bold; }
@@ -91,6 +92,8 @@
      Testo per le frasi. Solo menu, caricamenti, classifica del menu e finale: la corsa resta com'è */
   @font-face { font-family: 'OcchiAddosso'; src: url('fonts/occhiaddosso.woff2') format('woff2'); font-display: block; }
   @font-face { font-family: 'OcchiAddossoTesto'; src: url('fonts/occhiaddosso-testo.woff2') format('woff2'); font-display: block; }
+  /* (fase 126) OCCHI ADDOSSO URLO: tutte le scritte della biciclettata (tranne CENTO SU CENTO) */
+  @font-face { font-family: 'OcchiAddossoUrlo'; src: url('fonts/occhiaddosso-urlo.woff2') format('woff2'); font-display: block; }
   #avvio h1, #fine h1, #conto, #passaggio h2, #finale b, #morte h3, #scFine h1 { font-family: 'Drunk', monospace; font-weight: normal; }
   #avvio h1, #fine h1 { font-size: 3em; letter-spacing: .3em; margin: 0 0 .3em .3em; color: #b08e34; text-shadow: .06em .06em 0 #000; }
   /* (fase 49) titolo AMBERBOUND: più stretto (sta nella larghezza del telefono) e il sottotitolo piccolo sotto */
@@ -503,6 +506,9 @@
   #finale span { font-size: 1.4em; } #scFine p { font-size: 1.1em; } #scAiuto { font-size: 1.1em; }
   #passaggio h2 { font-family: 'OcchiAddosso', monospace !important; font-size: 3.6em; letter-spacing: .1em; margin: 0 0 .3em .1em; -webkit-text-stroke: .018em #000 !important; }
   #passaggio p { font-family: 'OcchiAddossoTesto', monospace !important; font-weight: normal !important; font-size: 1.25em; letter-spacing: .08em; }
+  #corsa, #corsa *, #sotto, #sotto *, #potere, #potere *, #avviso, #avviso * { font-family: 'OcchiAddossoUrlo', monospace !important; font-weight: normal !important; }
+  #corsa button, #sotto button, #potere button, #avviso button { letter-spacing: .08em !important; }
+  #avviso p, #avviso li, #avviso div { font-size: 1.08em; letter-spacing: .05em; }
   #scFine button { font-family: 'OcchiAddosso', monospace !important; font-weight: normal !important; font-size: 1.35em !important; letter-spacing: .1em !important; }
 </style>
 </head>
@@ -711,7 +717,7 @@
 <div id="errore"></div>
 
 <!-- Three.js r128, versione fissata. Se sei offline, vedi LEGGIMI.md (cartella vendor). -->
-<script>try { document.fonts.load('1em Drunk'); } catch (e) {}   // scarica subito il font delle scritte grandi</script>
+<script>try { document.fonts.load('1em OcchiAddossoUrlo'); } catch (e) {}   // scarica subito il font delle scritte grandi</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>window.THREE || document.write('<script src="vendor/three.min.js"><\/script>');</script>
 <script src="src/config.js"></script>

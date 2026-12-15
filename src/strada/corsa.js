@@ -106,7 +106,7 @@ PZ.creaCorsa = function (opz) {
     if (misurate[chiave] !== undefined) { el.style.fontSize = misurate[chiave]; return; }
     el.style.fontSize = '';
     const cs = getComputedStyle(el), px = parseFloat(cs.fontSize), sp = parseFloat(cs.letterSpacing) || 0;
-    misura.font = px + 'px Drunk, monospace';
+    misura.font = px + 'px OcchiAddossoUrlo, monospace';
     let largo = 0;
     testo.split(' ').forEach(function (p) { largo = Math.max(largo, misura.measureText(p).width + sp * p.length); });
     const spazio = largConto * 0.92;
