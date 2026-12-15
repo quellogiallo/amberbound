@@ -139,8 +139,7 @@ PZ.creaCorsa = function (opz) {
     // (fase 11) anche le scritte del finale: "CENTO SU CENTO" sul cartello e "AMBRA" sulla schermata di fine. Erano
     // testo nel font DRUNK (migliaia di puntini per lettera, con contorno e ombre): il browser le disegnava proprio nel
     // momento dei 100 frammenti, ed era un blocco lungo. Ora sono immagini preparate qui, dietro lo schermo nero
-    scrittaFissa(document.querySelector('#finale b'), 0.9, 0.04);
-    scrittaFissa(document.querySelector('#scFine h1'), 0.9, 0.3);
+    // (fase 125) ora sono nel font OCCHI ADDOSSO (leggero): restano testo vero, niente più immagini nel font DRUNK
   }
   function scrittaFissa(el, quota, sp) {
     if (!el || el.__img) return;
