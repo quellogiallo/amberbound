@@ -115,7 +115,10 @@ PZ.CONFIG = {
       // accelerazione 0,85 x 1,1 = 0,935
       // (fase 76) ancora +10% su tutto: velocità 1,0725 x 1,1 = 1,18; ostacoli 0,972 x 1,1 = 1,069; accelerazione 0,935 x 1,1 = 1,0285
       // (fase 79) partenza uguale; accelerazione -10% (1,0285 x 0,9 = 0,926); ostacoli -5% (1,069 x 0,95 = 1,016)
-      storia: { velocita: 0.18, ostacoli: 0.016, crescita: 0.926 },
+      // (fase 127) -25% di difficoltà nella storia, partenza uguale: file di ostacoli il 25% più rade (1,016 x 0,75 = 0,762)
+      // e accelerazione della bici -25% (0,926 x 0,75 = 0,6945). I frammenti per fila crescono in proporzione: in tutto
+      // restano gli stessi. L'arcade non cambia
+      storia: { velocita: 0.18, ostacoli: -0.238, crescita: 0.6945 },
       pause: { ogni: [[9, 14], [15, 21]], durata: [2.4, 1.2] },
       calda: { ogni: 11, file: [3, 6], peso: 2.2, da: 0.25 },
       cambia: 1.3,
