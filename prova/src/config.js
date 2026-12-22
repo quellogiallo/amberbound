@@ -30,6 +30,8 @@ PZ.CONFIG = {
       cameretta: { bordo: [0.26, 0.15, 0.1], espo: 1.0, soglia: 0.85, bagliore: 0.4, vignetta: 0.26, grana: 0.018, aberra: 0, contrasto: 0.1, satura: 1.02, ombre: [0.008, 0.002, 0.014], luci: [1.02, 1, 0.96] },
       scogliera: { bordo: [0.2, 0.22, 0.16], soglia: 0.72, bagliore: 0.75, vignetta: 0.32, grana: 0.022, aberra: 0.01, contrasto: 0.16, satura: 1.05, ombre: [0.006, 0.004, 0.02], luci: [1.05, 1, 0.9] }
     },
+    // (fase 136) la regia della corsa: movimenti di telecamera e strada che reagisce (0 = spento, 1 = leggera, 1.6 = decisa)
+    regia: { telecamera: 1, ambiente: 1 },
     // luce della strada: colori di lampioni, fari e luna; quanto sono forti; quanto si vedono i fasci nella foschia
     strada: { lampione: 0xffb24a, forzaLampioni: 0.85, faro: 0xffe9c0, forzaFari: 1.3, luna: 0xffd24a, fasci: 0.11 }
   },
