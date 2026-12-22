@@ -28,7 +28,8 @@ PZ.creaFinale = function (o) {
 
   // ---------- Il mondo della scogliera (dal videoclip) ----------
   const scena = new THREE.Scene();
-  const cielo = PZ.creaCielo(scena), oceano = PZ.creaOceano(scena), terra = PZ.creaTerra(scena);
+  const cielo = PZ.creaCielo(scena), terra = PZ.creaTerra(scena), oceano = PZ.creaOceano(scena, { luce: new V3().fromArray(PZ.CONFIG.luna.posizione), luceCol: 0xffd257, orizzonte: PZ.CONFIG.colori.bluOrizzonte, cima: 0x060d24, fondo: 0x050c1c, nebbia: PZ.CONFIG.colori.nebbia, densita: 0.0024, schiuma: 0x8fa0b8, costa: terra.riva, forza: 0.8 });
+  { const r = PZ.ps1.casuale(9), q = []; for (let i = 0; i < 70; i++) { const vicino = i < 34, a = r() * 6.283, d = 1 + r() * 7, L0 = terra.posLampione; const x = vicino ? L0.x + Math.cos(a) * d : -8 + r() * 28, z = vicino ? L0.z + Math.sin(a) * d : -62 + r() * 76; q.push(x, terra.quota(x, z) + 0.4 + r() * (vicino ? 3.4 : 1.5), z); } PZ.natura.lucciole(scena, q, 0xffd23a, 0.075, 0.9); }
   PZ.creaLuci(scena);
   cielo.volto(1);                                         // la luna qui è già girata: il volto guarda verso di noi
   const camera = new THREE.PerspectiveCamera(55, SCH.larghezzaInterna / SCH.altezzaInterna, 0.05, 2500);
@@ -689,6 +690,7 @@ PZ.creaFinale = function (o) {
     if (F.fase === 'spenta' || F.fase === 'chiusa' || F.fase === 'attesa') return;
     cielo.aggiorna(camera.position);
     ombre.aggiorna();                                     // (fase 72)
+    PZ.natura.passo(performance.now() / 1000);            // (fase 135) onde, nuvole, erba, stelle
     PZ.grafica.disegna(scena, camera, 'scogliera');
   }
   let ultimo = 0, giraDaSolo = true;

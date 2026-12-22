@@ -18,36 +18,40 @@ PZ.lunaVolto = function (genitore, o) {
     ? { base: '#d4bc3a', crateri: ['#b49c2a', '#94801c'], alone: [235, 205, 80] }
     : { base: '#' + new THREE.Color(C.lunaChiara).getHexString(), crateri: ['#b9c6e6', '#9fb0d6'], alone: [165, 195, 255] };
   const lc = document.createElement('canvas');
-  lc.width = lc.height = 64;
-  const lg = lc.getContext('2d');
+  const KL = 6;                                     // (fase 135) la superficie è 6 volte più fine; il volto è disegnato come prima
+  lc.width = lc.height = 64 * KL;
+  const lg = lc.getContext('2d'); lg.scale(KL, KL);
   lg.fillStyle = TINTE.base;
   lg.fillRect(0, 0, 64, 64);
   for (let i = 0; i < 34; i++) {
     const r = 1 + Math.floor(rnd() * 5);
     lg.fillStyle = rnd() < 0.8 ? TINTE.crateri[0] : TINTE.crateri[1];
-    lg.fillRect(Math.floor(rnd() * 64), Math.floor(rnd() * 64), r * 2, r);
+    const X = Math.floor(rnd() * 64), Y = Math.floor(rnd() * 64), cr = lg.fillStyle;
+    [-64, 0, 64].forEach(function (d) {                // cratere tondo: conca scura, orlo chiaro
+      const q = lg.createRadialGradient(X + d, Y, 0, X + d, Y, r * 1.5); q.addColorStop(0, cr); q.addColorStop(0.72, cr); q.addColorStop(0.86, 'rgba(255,240,170,.4)'); q.addColorStop(1, 'rgba(255,240,170,0)');
+      lg.fillStyle = q; lg.beginPath(); lg.ellipse(X + d, Y, r * 1.5, r * 1.5, 0, 0, 7); lg.fill(); });
   }
   // La superficie della luna è una mappa "a fasce" di tutta la sfera (128 x 64); sul lato nascosto, opposto a chi
   // guarda, c'è il volto. Il volto si rivela facendo ruotare la superficie attorno all'asse verticale della luna
   // (vedi volto() più sotto): la luce resta ferma, il disegno gira come su una sfera vera, e il volto entra di
   // lato, prima scorciato e in ombra sul bordo, poi sempre più pieno, fino a guardare dritto verso di noi.
   const lv = document.createElement('canvas');
-  lv.width = 128;
-  lv.height = 64;
+  lv.width = 128 * KL;
+  lv.height = 64 * KL;
   const vg = lv.getContext('2d');
-  vg.imageSmoothingEnabled = false;
+  vg.scale(KL, KL);
   vg.drawImage(lc, 0, 0, 128, 64);
   const versoNoi = offset.clone().normalize().negate();          // il punto della luna rivolto verso la camera
   const uNoi = Math.atan2(versoNoi.z, -versoNoi.x) / (2 * Math.PI) + 0.5;
   const uVolto = (uNoi + 0.5) % 1;                                // mezzo giro più in là: invisibile all'inizio
   const yVolto = (0.5 - Math.asin(versoNoi.y) / Math.PI) * 64;
   const fondo = document.createElement('canvas');                 // la superficie senza volto, per ridisegnarlo
-  fondo.width = 128; fondo.height = 64;
+  fondo.width = 128 * KL; fondo.height = 64 * KL;
   fondo.getContext('2d').drawImage(lv, 0, 0);
   PZ.disegnaVolto(vg, uVolto * 128, yVolto, gialla, 0, 0);
   const texLuna = new THREE.CanvasTexture(lv);
   texLuna.magFilter = THREE.LinearFilter;
-  texLuna.minFilter = THREE.NearestFilter;
+  texLuna.minFilter = THREE.LinearFilter; texLuna.generateMipmaps = false;
   texLuna.wrapS = THREE.RepeatWrapping;
 
   // Volume a sfaccettature: ogni triangolo ha una sola tinta (più scura lontano dalla luce, che arriva un po' da
@@ -91,7 +95,7 @@ PZ.lunaVolto = function (genitore, o) {
         const qg = Math.round(Math.max(0, Math.min(1, g)) * 24) / 24, qa = Math.round(Math.max(0, Math.min(1, a)) * 16) / 16;
         if (qg + '/' + qa === ultimo) return;
         ultimo = qg + '/' + qa;
-        vg.drawImage(fondo, 0, 0);
+        vg.drawImage(fondo, 0, 0, 128, 64);
         PZ.disegnaVolto(vg, uVolto * 128, yVolto, gialla, qg, qa);
         texLuna.needsUpdate = true;
       };

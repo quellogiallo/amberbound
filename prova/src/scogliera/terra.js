@@ -14,7 +14,7 @@
 //
 // Il terreno è una griglia di quote (heightfield): dove la costa finisce la quota precipita sotto il mare,
 // così i bordi diventano pareti rocciose quasi verticali.
-PZ.creaTerra = function (scena) {
+PZ.creaTerra = function (scena, tavole) {
   const P = PZ.ps1;
   const C = PZ.CONFIG.colori;
   const mare = PZ.CONFIG.livelloMare;
@@ -26,12 +26,12 @@ PZ.creaTerra = function (scena) {
   };
 
   // Texture a pixel (dal colore più scuro al più chiaro), applicate in coordinate del mondo: 1 ripetizione ogni 8 unità
-  const roccia = opaco({ map: P.texture([0x1a2133, 0x242d44, 0x303b57, 0x43516f], 16, 1, 1, 3) });
-  const terra = opaco({ map: P.texture([0x0a0e17, 0x0e131d, 0x131925, 0x19202e], 16, 1, 1, 4) });
-  const sterrato = opaco({
-    map: P.texture([0x2e3138, 0x34383f, 0x3a3e46, 0x42464f], 16, 1, 1, 5),
-    polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2
-  });
+  // (fase 135) disegnate da src/natura.js: strati e crepe nella roccia, terra e ghiaia vere. "tavole" cambia i colori
+  // (il menu passa quelli del tramonto); il disegno e la forma del terreno sono gli stessi
+  const NA = PZ.natura, TV = Object.assign({ roccia: [0x0c101c, 0x1d2437, 0x303a55, 0x4c5872], terra: [0x070a10, 0x10151d, 0x1b2228, 0x2a3132], sterrato: [0x16181d, 0x2c2f36, 0x454851, 0x676a70], erba: [0x1a2620, 0x7c8c5c], controluce: 0x141608, sassi: 1 }, tavole || {});
+  const roccia = P.aggancia(NA.superficie('roccia', TV.roccia, {}, 0.16));
+  const terra = P.aggancia(NA.superficie('terra', TV.terra, {}, 0.055));
+  const sterrato = P.aggancia(NA.superficie('sentiero', TV.sterrato, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }, 0.022));
   const grigio = P.aggancia(new THREE.MeshPhongMaterial({ color: C.grigioFreddo, flatShading: true }));
   const giallo = P.aggancia(new THREE.MeshBasicMaterial({ color: C.giallo }));
 
@@ -161,7 +161,7 @@ PZ.creaTerra = function (scena) {
     const w = LARGHEZZA / 2 * (0.3 + 0.7 * Math.sqrt(fine));
     const ws = w * (1 + (P.hash(k, 5, 0) - 0.5) * 0.25), wd = w * (1 + (P.hash(k, 6, 0) - 0.5) * 0.25);
     const sx = p.x - nx2 * ws, sz = p.z - nz2 * ws, dx = p.x + nx2 * wd, dz = p.z + nz2 * wd;
-    bordi.push([sx, quotaBase(sx, sz) + 0.08, sz, dx, quotaBase(dx, dz) + 0.08, dz, k * tratto / 4]);
+    bordi.push([sx, quotaBase(sx, sz) + 0.08, sz, dx, quotaBase(dx, dz) + 0.08, dz, k * tratto / LARGHEZZA]);   // (fase 135) sassi non stirati
   }
   for (let k = 0; k < N - 1; k++) {
     const A = bordi[k], B = bordi[k + 1];
@@ -176,12 +176,13 @@ PZ.creaTerra = function (scena) {
 
   // ---------- Rocce sparse sulla terraferma (lontane dal sentiero e dal bordo) ----------
   const rnd = P.casuale(21);
-  const geoRocce = new THREE.IcosahedronGeometry(1, 0);
+  const geoSassi = NA.gl2() ? [0, 1, 2].map(function (k) { return NA.sasso(k * 1.7); }) : [new THREE.IcosahedronGeometry(1, 0)];
+  let quale = 0; const sasso = function () { return geoSassi[quale++ % geoSassi.length]; };
   for (let messe = 0, tentativi = 0; messe < 16 && tentativi < 600; tentativi++) {
     const x = -24 + rnd() * 52, z = -54 + rnd() * 104;
     const s = 0.5 + rnd() * 1.6;
     if (distanzaCosta(x, z) < 3 + s || distPercorso(x, z) < 3.4 + s) continue;
-    const r = new THREE.Mesh(geoRocce, roccia);
+    const r = new THREE.Mesh(sasso(), roccia);
     r.scale.set(s * (0.8 + rnd()), s * (0.5 + rnd() * 0.5), s * (0.8 + rnd()));
     r.position.set(x, quotaBase(x, z) + s * 0.1, z);
     r.rotation.set(rnd() * 3, rnd() * 3, rnd() * 3);
@@ -197,7 +198,7 @@ PZ.creaTerra = function (scena) {
   [[-1, -70, 1.1], [14.8, -73, 1], [-2.5, -85, 1.6], [16, -85, 1.5]].forEach(function (c) {
     const x = c[0], z = c[1], s = c[2];
     if (distanzaCosta(x, z) < s + 1) return; // mai a sbalzo sul vuoto
-    const r = new THREE.Mesh(geoRocce, roccia);
+    const r = new THREE.Mesh(sasso(), roccia);
     r.scale.set(s * (0.9 + rndCiglio() * 0.6), s * (0.6 + rndCiglio() * 0.4), s * (0.9 + rndCiglio() * 0.6));
     r.position.set(x, quotaBase(x, z) + s * 0.1, z);
     r.rotation.set(rndCiglio() * 3, rndCiglio() * 3, rndCiglio() * 3);
@@ -281,7 +282,11 @@ PZ.creaTerra = function (scena) {
   puntiPercorso.forEach(function (p) { if (Math.abs(p.z + 25) < Math.abs(pl.z + 25)) pl = p; });
   const lx = pl.x + 1.2, lz = pl.z;          // la lampada sta sopra il bordo destro del sentiero
   const y0 = quotaBase(lx + 1.5, lz);         // quota del terreno alla base del palo
-  const palo = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.14, 4.6, 5), grigio);
+  if (NA.gl2()) {                                // (fase 135) base e paralume, come i lampioni della città
+    [[0.2, 0.26, 0.3, 0.15], [0.13, 0.2, 0.35, 0.45]].forEach(function (q) { const b = new THREE.Mesh(new THREE.CylinderGeometry(q[0], q[1], q[2], 10), grigio); b.position.set(lx + 1.5, y0 + q[3], lz); b.castShadow = true; scena.add(b); });
+    const pa = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.46, 0.24, 14, 1, true), new THREE.MeshPhongMaterial({ color: 0x30363c, side: THREE.DoubleSide, flatShading: true })); pa.position.set(lx, y0 + 4.62, lz); scena.add(pa);
+  }
+  const palo = new THREE.Mesh(new THREE.CylinderGeometry(NA.gl2() ? 0.06 : 0.1, NA.gl2() ? 0.1 : 0.14, 4.6, NA.gl2() ? 10 : 5), grigio);
   palo.position.set(lx + 1.5, y0 + 2.3, lz);
   const braccio = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.12, 0.12), grigio);
   braccio.position.set(lx + 0.7, y0 + 4.6, lz);
@@ -303,7 +308,21 @@ PZ.creaTerra = function (scena) {
   bagliore.position.set(lx, y0 + 4.4, lz);
   scena.add(bagliore);
 
+  // ---------- (fase 135) Erba, sassolini lungo il sentiero, lucciole vicino al lampione ----------
+  const chiazza = function (x, z) { return 0.5 + 0.5 * Math.sin(x * 0.31 + 2.1 * Math.sin(z * 0.19)) * Math.sin(z * 0.27 + 1.7 * Math.sin(x * 0.23)); };
+  const LIB = [7.6, -50.8, 3.6];                  // qui lui si ferma, posa la bici e la pietra: niente erba davanti
+  NA.erba(scena, { quanti: 9000, zona: [-22, 26, -72, 78], quota: quotaBase, colori: TV.erba, luce: TV.controluce, alto: 0.42, libero: function (x, z) {
+    if (Math.hypot(x - LIB[0], z - LIB[1]) < LIB[2]) return 0; const p = distPercorso(x, z); if (p < 1.75) return 0; if (distanzaCosta(x, z) < 1.8) return 0;
+    return (p < 7 ? 1 : Math.max(0.05, 1 - (p - 7) / 11)) * (0.14 + 0.86 * Math.pow(chiazza(x, z), 1.3)); } });
+  if (NA.gl2()) {
+    const n = 420, I = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), roccia, n), M4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), s = new THREE.Vector3(), v = new THREE.Vector3(), rs = P.casuale(88);
+    for (let i = 0; i < n; i++) { const k = Math.floor(rs() * (N - 2)), p = puntiPercorso[k], t = percorso.getTangentAt(k / (N - 1)), l = (rs() < 0.5 ? -1 : 1) * (1.35 + Math.pow(rs(), 2) * 1.6), x = p.x - t.z * l, z = p.z + t.x * l, g = 0.03 + Math.pow(rs(), 3) * 0.13; v.set(x, quotaBase(x, z) + g * 0.3 + (Math.hypot(x - LIB[0], z - LIB[1]) < 3 ? -1 : 0.02), z); q.setFromEuler(e.set(rs() * 6, rs() * 6, rs() * 6)); s.set(g * 1.3, g * 0.8, g); I.setMatrixAt(i, M4.compose(v, q, s)); }
+    I.frustumCulled = false; I.receiveShadow = true; scena.add(I);
+  }
+  // distanza dalla riva per la schiuma del mare: costa, faraglioni e guglia
+  function riva(x, z) { let d = -distanzaCosta(x, z); [[56, -62, 7], [-46, -72, 6], [72, -112, 10], [-82, -122, 9], [3, -168, 5.4]].forEach(function (f) { d = Math.min(d, Math.hypot(x - f[0], z - f[1]) - f[2]); }); return d; }
+
   // Utile alle altre parti: il tracciato del sentiero, la quota del terreno e le superfici calpestabili
   // (servono a bici e personaggio per appoggiarsi esattamente sul terreno visibile)
-  return { percorso: percorso, quota: quotaBase, superfici: [meshTerra, meshPareti, meshSentiero], lampione: luceLampione };
+  return { percorso: percorso, quota: quotaBase, superfici: [meshTerra, meshPareti, meshSentiero], lampione: luceLampione, riva: riva, bagliore: bagliore, posLampione: new THREE.Vector3(lx, y0 + 4.4, lz) };
 };

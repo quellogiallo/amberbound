@@ -15,7 +15,7 @@ PZ.creaLuci = function (scena) {
   const dir = new THREE.Vector3().fromArray(PZ.CONFIG.luce.direzione).normalize();
   luna.target.position.set(0, 0, -8);
   luna.position.copy(luna.target.position).addScaledVector(dir, 300);
-  luna.castShadow = true;
+  luna.castShadow = false;   /* (fase 135) le ombre della scogliera le fa src/ombre.js: questa restava accesa dalla cameretta e macchiava il terreno */
   luna.shadow.mapSize.set(2048, 2048);
   luna.shadow.bias = -0.002;
   luna.shadow.normalBias = 0.4;

@@ -1,11 +1,12 @@
 // Oceano scuro, quasi nero: triangoli ben visibili che ondeggiano lentamente.
-PZ.creaOceano = function (scena) {
+// (fase 135) "o" = colori e luce del mare nuovo (src/natura.js); le onde grandi seguono ancora la musica
+PZ.creaOceano = function (scena, o) {
   const geo = new THREE.PlaneGeometry(1600, 1600, 120, 120);
   geo.rotateX(-Math.PI / 2);
   const pos = geo.attributes.position;
   const base = pos.array.slice(); // posizioni di partenza dei vertici
 
-  const mare = new THREE.Mesh(geo, PZ.ps1.aggancia(new THREE.MeshPhongMaterial({
+  const mare = new THREE.Mesh(geo, o && PZ.natura.gl2() ? PZ.natura.materialeMare(o) : PZ.ps1.aggancia(new THREE.MeshPhongMaterial({
     color: 0x0b1830,
     specular: PZ.CONFIG.luna.gialla !== false ? 0x5a4c1c : 0x34446a,   // i riflessi della luna sulle onde (dorati se è gialla)
     shininess: 90,
