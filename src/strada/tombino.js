@@ -470,7 +470,9 @@ PZ.creaTombino = function (o) {
     VALV.forEach(function (v) { v.ruota.rotation.z = 0; v.giro = 0; v.aperta = false; });
     schegge.forEach(function (m) { m.visible = true; m.position.copy(m.userData.base); m.scale.setScalar(1); });
     ui.box.classList.add('vis'); ui.box.classList.remove('urgente'); ui.premio.textContent = ''; ui.premio.classList.remove('vis');
-    ui.nero.style.transition = 'none'; ui.nero.style.opacity = '1';
+    // (fase 136) dove si può, la strada brucia dai bordi; il nero della pagina arriva subito dopo e copre comunque
+    if (PZ.passaggio.attivo()) { ui.nero.style.transition = 'none'; ui.nero.style.opacity = '0'; void ui.nero.offsetWidth; ui.nero.style.transition = 'opacity .1s linear .3s'; ui.nero.style.opacity = '1'; PZ.passaggio.verso(1, 0.4, 0); }
+    else { ui.nero.style.transition = 'none'; ui.nero.style.opacity = '1'; }
     aggiornaTempo(true);
     // (fase 86-87) la musica si avvia nel tocco su SCENDI (sull'iPhone deve partire da un tocco); se arriva il tutorial
     // resta muta e si sente solo quando lo chiudi
@@ -624,7 +626,7 @@ PZ.creaTombino = function (o) {
     if (S.msgT > 0) { S.msgT -= dt; if (S.msgT <= 0) msg(''); }
     // entrata: nero, poi la camera si apre
     if (S.fase === 'scende') {
-      if (S.t > 0.45) { S.fase = 'gioca'; ui.nero.style.transition = 'opacity .7s'; ui.nero.style.opacity = '0'; camPos.set(-0.5, 5.6, 6.6); camFuoco.set(-0.75, 0.4, 1.4);
+      if (S.t > 0.45) { S.fase = 'gioca'; ui.nero.style.transition = PZ.passaggio.attivo() ? 'opacity .12s' : 'opacity .7s'; ui.nero.style.opacity = '0'; PZ.passaggio.verso(0, 1.0, 1); camPos.set(-0.5, 5.6, 6.6); camFuoco.set(-0.75, 0.4, 1.4);
         if (PZ.avvisi && PZ.avvisi.mostra('sotterraneo')) { S.input.x = S.input.z = 0; S.joyId = null; ui.joy.style.display = 'none'; } }   // (fase 84) la prima volta: come si gioca qui sotto
     }
     // (fase 83) SECONDI DI SCARTO: all'inizio il tempo è fermo e le istruzioni restano a schermo con il conto alla
@@ -733,10 +735,10 @@ PZ.creaTombino = function (o) {
         if (f) f({ premio: 0, preso: true, sotto: true });
         return;
       }
-      if (!S.uscita.preso && S.uscita.t > 0.05 && ui.nero.style.opacity !== '1') { ui.nero.style.transition = 'opacity ' + (S.uscita.preso ? '.25s' : '.45s'); ui.nero.style.opacity = '1'; }
+      if (!S.uscita.preso && S.uscita.t > 0.05 && ui.nero.style.opacity !== '1') { ui.nero.style.transition = PZ.passaggio.attivo() ? 'opacity .1s linear .42s' : 'opacity .45s'; ui.nero.style.opacity = '1'; PZ.passaggio.verso(1, 0.5, 0); }
       if (S.uscita.t > (S.uscita.preso ? 0.9 : 0.6)) {
         const esito = S.uscita.esito, f = S.fine;
-        chiudiSotto(); ui.nero.style.transition = 'opacity .5s';
+        chiudiSotto(); ui.nero.style.transition = PZ.passaggio.attivo() ? 'opacity .12s' : 'opacity .5s'; PZ.passaggio.verso(0, 0.8, 1);
         if (f) f(esito);
         return;
       }

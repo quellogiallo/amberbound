@@ -18,6 +18,7 @@ PZ.creaLuceStrada = function (o) {
     uFari: { value: [new V4(), new V4(), new V4(), new V4()] }, uFaroCol: { value: new THREE.Color(CL.faro) },
     uLunaDir: { value: new V3(4, 15.5, -118).normalize() }, uLunaCol: { value: new THREE.Color(CL.luna) },
     uRifl: { value: null }, uRiflM: { value: new THREE.Matrix4() }, uRiflOn: { value: 0 }, uRumore: { value: rumore() }, uTempoL: { value: 0 }, uBuioL: { value: 0 },
+    uOnde: { value: [new V4(0, 0, 0, 0), new V4(0, 0, 0, 0), new V4(0, 0, 0, 0)] }, uBotto: { value: new V4(0, 0, 200, 0) }, uGuasto: { value: new V4() }, uOro: { value: 0 }, uReaz: { value: 1 },   // (fase 136) li muove src/strada/regia.js
     uOggetti: { value: PZ.textureVetrine ? PZ.textureVetrine(G.telefono() ? 1 : 2) : null }, uVetrI: { value: MAT.negozi.emissive }
   };
 
@@ -46,11 +47,12 @@ PZ.creaLuceStrada = function (o) {
   const TESTA = [
     'uniform vec3 uCamG, uLampCol, uFaroCol, uLunaDir, uLunaCol; uniform float uLampZ, uLampI, uRiflOn, uTempoL, uBuioL; uniform vec4 uFari[4];',
     'uniform sampler2D uRifl, uRumore; uniform mat4 uRiflM; varying vec3 vWG; varying vec3 vLG; varying vec2 vUG; uniform sampler2D uOggetti; uniform vec3 uVetrI;',
+    'uniform vec4 uOnde[3], uBotto, uGuasto; uniform float uOro;',
     'float dzLamp(float z, float s) { return mod(z - uLampZ - (s < 0.0 ? -6.0 : -18.0) + 12.0, 24.0) - 12.0; }',
     // luce dei lampioni e dei fari nel punto p con la faccia rivolta verso n
     'vec3 luceG(vec3 p, vec3 n) { vec3 c = vec3(0.0);',
     '  for (int i = 0; i < 2; i++) { float s = i == 0 ? -1.0 : 1.0; vec3 L = vec3(s * ' + F(XT) + ' - p.x, 6.5 - p.y, -dzLamp(p.z, s)); float d2 = dot(L, L); L *= inversesqrt(d2);',
-    '    c += uLampCol * uLampI * (0.25 + 0.75 * max(dot(n, L), 0.0)) * smoothstep(0.30, 0.92, L.y) / (0.35 + d2 * 0.028); }',
+    '    c += uLampCol * uLampI * (1.0 - uGuasto.z * step(0.0, s * uGuasto.x) * step(abs(p.z - dzLamp(p.z, s) - uGuasto.y), 3.0)) * (0.25 + 0.75 * max(dot(n, L), 0.0)) * smoothstep(0.30, 0.92, L.y) / (0.35 + d2 * 0.028); }',
     '  for (int i = 0; i < 4; i++) { vec4 f = uFari[i]; if (f.w <= 0.0) continue; vec3 v = p - vec3(f.x, 0.62, f.z); float d = length(v); v /= max(d, 0.01);',
     '    float cono = smoothstep(0.86, 0.985, v.z) * smoothstep(0.0, 1.2, p.z - f.z); float bas = smoothstep(0.16, -0.02, v.y);',
     '    c += uFaroCol * f.w * cono * bas * (0.35 + 0.65 * max(dot(n, -v), 0.0)) / (0.6 + d * d * 0.045); }',
@@ -101,6 +103,7 @@ PZ.creaLuceStrada = function (o) {
       S.push('gl_FragColor.rgb += diffuseColor.rgb * ' + (tipo === 'segni' ? '0.42' : '1.0') + ' * luceG(vWG, nG) * mix(1.0, 0.45, pozza);');
       S.push('float asc = 1.0 - max(vG.y, 0.0); asc = clamp(asc, 0.0, 1.0); float fre = 0.08 + 0.92 * asc * asc * asc; vec3 spG;');
       S.push('if (uRiflOn > 0.5) { vec4 q = uRiflM * vec4(vWG, 1.0); vec2 uvR = q.xy / q.w; float asciutto = 1.0 - pozza; vec2 inc = (r2.gb - 0.5) * mix(0.012, 0.05, asciutto) * min(1.0, 9.0 / dG);');
+      if (tipo === 'terra') S.push('  if (dG < 14.0) for (int i = 0; i < 3; i++) { vec4 on = uOnde[i]; if (on.w <= 0.0) continue; vec2 dO = vWG.xz - on.xy; float lO = length(dO), xO = lO - on.z, gO = on.w * exp(-xO * xO * 22.0) * sin(xO * 30.0); inc += dO / max(lO, 0.05) * gO * 0.035 * (0.35 + 0.65 * pozza); gl_FragColor.rgb += uLampCol * max(gO, 0.0) * 0.07 * (0.3 + 0.7 * pozza); }');
       S.push('  spG = vec3(0.0); float str = mix(0.006, 0.075, asciutto) * min(1.0, 11.0 / dG), lod = mix(0.4, 3.0, asciutto); for (int i = 0; i < ' + NR + '; i++) { float k = (float(i) - ' + F(NR / 4) + ') / ' + F(NR * 0.75) + '; spG += texture2DLodEXT(uRifl, clamp(uvR + inc + vec2(0.0, k * str), 0.002, 0.998), lod).rgb; } spG /= ' + F(NR) + '; }');
       S.push('else spG = ambienteG(vWG, reflect(-vG, normalize(vec3((r2.g - 0.5) * 0.12, 1.0, (r2.b - 0.5) * 0.12))), fogColor);');
       S.push('gl_FragColor.rgb += spG * fre * mix(' + F(0.8 * um) + ', ' + F(1.15 * Math.min(1, um + 0.2)) + ', pozza);');
@@ -118,6 +121,8 @@ PZ.creaLuceStrada = function (o) {
       if (tipo === 'demone') S.push('vec3 nD = normalize(nG + 0.12 * increspa(vLG * 0.8)); float bD = 1.0 - clamp(dot(nD, vG), 0.0, 1.0); gl_FragColor.rgb += ambienteG(vWG, reflect(-vG, nD), fogColor * 0.6) * (0.24 + 0.7 * pow(bD, 3.0)) + uLunaCol * vec3(1.0, 0.8, 0.9) * pow(bD, 5.0) * 0.22;');
       if (tipo === 'figura') S.push('float bo = pow(clamp(1.0 - dot(nG, vG), 0.0, 1.0), 3.6); gl_FragColor.rgb += uLunaCol * vec3(1.0, 0.8, 1.05) * bo * (0.2 + 0.75 * max(dot(nG, normalize(vec3(uLunaDir.x, 0.35, uLunaDir.z))), 0.0)) + diffuseColor.rgb * uLampCol * uLampI * bo * 0.25;');
     }
+    // (fase 136) l'onda di luce dello SWAG e della Furia, e l'oro che lascia dietro di sé
+    if (tipo === 'terra' || tipo === 'segni' || tipo === 'lastre' || tipo === 'citta' || tipo === 'facciata') S.push('if (uBotto.w > 0.0 || uOro > 0.0) { float dB = distance(vWG.xz, uBotto.xy), lB = 0.7 + uBotto.z * 0.07, xB = (dB - uBotto.z) / lB; gl_FragColor.rgb += vec3(1.0, 0.60, 0.10) * (uBotto.w * exp(-xB * xB) * (0.16 + ' + (tipo === 'segni' ? '0.5' : '1.3') + ' * diffuseColor.rgb) + uOro * ' + (tipo === 'segni' ? '0.06' : tipo === 'lastre' ? '0.26' : '0.38') + ' * diffuseColor.rgb * (1.0 - smoothstep(-1.0, 0.5, xB))); }');
     S.push('#include <fog_fragment>');
     // nebbia bassa che striscia, solo lontano (vicino gli ostacoli restano netti), calda verso la luna
     S.push('#ifdef USE_FOG\n float bassa = exp(-max(vWG.y, 0.0) * 0.75) * smoothstep(16.0, 62.0, dG) * (0.55 + 0.45 * texture2D(uRumore, vec2(vWG.x * 0.02 + uTempoL * 0.006, (vWG.z - uLampZ) / 48.0)).r); gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor * 1.5 + uLunaCol * 0.05 * (1.0 - uBuioL), 0.5 * bassa);\n#endif');
@@ -212,6 +217,7 @@ PZ.creaLuceStrada = function (o) {
   }
 
   // ---------- Ogni fotogramma, prima del disegno ----------
+  const COL0 = new THREE.Color(CL.lampione), COLF = new THREE.Color(1, 0.8, 0.16);
   let zPrima = 0, scorso = 0, pronto = false; const vicine = [], mRifl = new THREE.Matrix4(), mSp = new THREE.Matrix4();
   // rifai: false = si tiene il riflesso del fotogramma prima, spostato di quanto è scorsa la strada
   function prima(renderer, camera, dt, rifai) {
@@ -222,11 +228,11 @@ PZ.creaLuceStrada = function (o) {
     U.uLampZ.value = ((z0 % 24) + 24) % 24;
     // la forza dei lampioni è quella che decide già atmosfera.js (sfarfallio, battito della musica, blackout)
     const buio = Math.max(0, Math.min(1, (1 - MAT.luci.color.r) / 0.93)); U.uBuioL.value = buio;
-    U.uLampI.value = MAT.pozze.opacity * 2 * CL.forzaLampioni;
+    U.uLampI.value = MAT.pozze.opacity * 2 * CL.forzaLampioni * U.uReaz.value; U.uLampCol.value.copy(COL0).lerp(COLF, 0.7 * U.uOro.value);
     vicine.length = 0; traffico.attive.forEach(function (a) { if (!a.urtata && a.z < 6 && a.z > -75) vicine.push(a); }); vicine.sort(function (a, b) { return b.z - a.z; });
     for (let i = 0; i < 4; i++) { const a = vicine[i], f = U.uFari.value[i]; if (a) f.set(a.x, 0, a.z + a.L / 2, CL.forzaFari * a.fari.material.opacity * (1 + 0.5 * buio)); else f.w = 0; }
     let n = 0; const dl = fLamp.geometry.attributes.dove;
-    citta.attivi.forEach(function (t) { [[-1, -6], [1, -18]].forEach(function (s) { const z = t.position.z + s[1]; if (z < 8 && z > -90 && n < 16) dl.setXYZW(n++, s[0] * XT, 0, z, U.uLampI.value); }); });
+    citta.attivi.forEach(function (t) { [[-1, -6], [1, -18]].forEach(function (s) { const z = t.position.z + s[1]; if (z < 8 && z > -90 && n < 16) dl.setXYZW(n++, s[0] * XT, 0, z, U.uLampI.value * (s[0] * U.uGuasto.value.x >= 0 && Math.abs(z - U.uGuasto.value.y) < 3 ? 1 - U.uGuasto.value.z : 1)); }); });
     fLamp.geometry.instanceCount = n; dl.needsUpdate = true;
     n = 0; const da = fAuto.geometry.attributes.dove; vicine.forEach(function (a) { if (n < 8 && a.z < -2) da.setXYZW(n++, a.x, 0, a.z + a.L / 2, a.fari.material.opacity); }); fAuto.geometry.instanceCount = n; da.needsUpdate = true;
     U.uRiflOn.value = 0;

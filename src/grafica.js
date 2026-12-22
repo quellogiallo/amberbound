@@ -89,12 +89,15 @@ PZ.grafica = (function () {
     // 4. l'immagine finale: bagliore, curva da pellicola (le luci forti sfumano verso il bianco invece di "tagliarsi"),
     //    ombre viola e luci ambra, angoli più scuri, grana finissima (toglie le fasce di colore nel cielo)
     mat.fine = fa({ t: { value: null }, b: { value: null }, tempo: { value: 0 }, bagliore: { value: 1 }, vignetta: { value: 0.2 }, grana: { value: 0.02 }, aberra: { value: 0 },
-      contrasto: { value: 1 }, satura: { value: 1 }, ombre: { value: new THREE.Color() }, luci: { value: new THREE.Color(1, 1, 1) }, espo: { value: 1 } },
-      'uniform sampler2D t; uniform sampler2D b; uniform float tempo, bagliore, vignetta, grana, aberra, contrasto, satura, espo; uniform vec3 ombre, luci;\n' +
+      contrasto: { value: 1 }, satura: { value: 1 }, ombre: { value: new THREE.Color() }, luci: { value: new THREE.Color(1, 1, 1) }, espo: { value: 1 }, scia: { value: 0 }, oro: { value: 0 }, passa: { value: 0 }, asp: { value: 0.5 } },
+      'uniform sampler2D t; uniform sampler2D b; uniform float tempo, bagliore, vignetta, grana, aberra, contrasto, satura, espo, scia, oro, passa, asp; uniform vec3 ombre, luci;\n' +
       'float caso(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }\n' +
+      'float nube(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(caso(i), caso(i + vec2(1.0, 0.0)), f.x), mix(caso(i + vec2(0.0, 1.0)), caso(i + 1.0), f.x), f.y); }\n' +
       'void main() { vec2 d = u - 0.5; float r2 = dot(d, d);\n' +
       '  vec3 c = texture2D(t, u).rgb;\n' +
       '  if (aberra > 0.0) { vec2 o = d * r2 * aberra; c.r = texture2D(t, u - o).r; c.b = texture2D(t, u + o).b; }\n' +
+      // (fase 136) la scia della velocità: solo verso i bordi, al centro la strada resta nitida
+      '  if (scia > 0.001) { vec2 k = d * smoothstep(0.07, 0.36, r2) * mix(0.25, 1.0, smoothstep(-0.25, 0.12, d.y)) * scia * (0.6 + 0.8 * caso(gl_FragCoord.xy + 7.0)); c = (c + min(texture2D(t, u - k).rgb, 3.0) + min(texture2D(t, u - k * 2.0).rgb, 3.0) + min(texture2D(t, u - k * 3.0).rgb, 3.0)) * 0.25; }\n' +
       '  c = max(c, 0.0) * espo + texture2D(b, u).rgb * bagliore;\n' +
       '  vec3 alto = 0.72 + 0.28 * (1.0 - exp(-(c - 0.72) / 0.28)); c = mix(c, alto, step(0.72, c));\n' +
       '  float l = dot(c, vec3(0.299, 0.587, 0.114));\n' +
@@ -103,6 +106,10 @@ PZ.grafica = (function () {
       '  c = mix(c, c * c * (3.0 - 2.0 * c), contrasto);\n' +
       '  c *= 1.0 - vignetta * smoothstep(0.12, 0.5, r2);\n' +
       '  c += (caso(gl_FragCoord.xy + fract(tempo) * 61.7) - 0.5) * grana;\n' +
+      '  if (oro > 0.001) { float lo = dot(c, vec3(0.299, 0.587, 0.114)); c = mix(c, vec3(1.18, 0.92, 0.34) * lo * 1.1, oro * 0.42 * smoothstep(0.03, 0.4, lo)); }\n' +
+      // (fase 136) IL PASSAGGIO tra una scena e l'altra: il nero brucia l'immagine dai bordi, con un orlo di brace d'ambra
+      '  if (passa > 0.001) { vec2 q = vec2(u.x * asp, u.y); float n = 0.62 * nube(q * 7.0) + 0.27 * nube(q * 19.0 + 3.0) + 0.11 * nube(q * 47.0 + 8.0); float e = 0.42 * n + 0.58 * (1.0 - sqrt(r2) * 1.41), s = passa * 1.12 - 0.08, x = e - s;\n' +
+      '    c *= smoothstep(0.0, 0.05, x); float vv = smoothstep(0.0, 0.12, passa) * (1.0 - smoothstep(0.86, 1.0, passa)); c += vv * (vec3(1.25, 0.62, 0.10) * exp(-abs(x - 0.012) * 95.0) + vec3(0.55, 0.16, 0.02) * exp(-abs(x) * 24.0) * (0.5 + 0.5 * n)); }\n' +
       '  gl_FragColor = vec4(c, 1.0); }');
   }
   function passo(m, dove) { quad.material = m; R.setRenderTarget(dove || null); R.render(scenaQ, ortho); }
@@ -115,6 +122,17 @@ PZ.grafica = (function () {
   }
 
   let guasto = false;
+  // (fase 136) la regia della corsa scrive qui; i passaggi: verso(1, s) brucia fino al nero, verso(0, s) riapre
+  const regia = { scia: 0, aberra: 0, espo: 1, oro: 0 }, pas = { a: 0, b: 0, t: 0, d: 1, quando: 0 };
+  function valorePassa() {
+    const ora = performance.now() / 1000; if (pas.b > 0 && ora - pas.quando > pas.d + 1.5) { pas.a = pas.b = 0; }      // mai restare al nero per errore: il nero vero lo tiene la pagina
+    let k = Math.max(0, Math.min(1, (ora - pas.t) / pas.d)); k = k * k * (3 - 2 * k); return pas.a + (pas.b - pas.a) * k;
+  }
+  PZ.passaggio = {
+    attivo: function () { return !!rt && !guasto; },
+    verso: function (b, sec, da) { const ora = performance.now() / 1000; pas.a = da === undefined ? valorePassa() : da; pas.b = b; pas.t = pas.quando = ora; pas.d = Math.max(0.01, sec); },
+    valore: function (v) { pas.a = pas.b = v; pas.t = pas.quando = performance.now() / 1000; pas.d = 0.01; }
+  };
   function disegna(scena, camera, nome) {
     registraPunti(scena);
     if (PZ.camG) { camera.getWorldPosition(PZ.camG.value); PZ.tempoM.value = performance.now() / 1000 % 1000; const pb = C.profili[nome]; if (pb && pb.bordo) PZ.bordoM.value.fromArray(pb.bordo); }   // per i materiali dei personaggi
@@ -133,6 +151,8 @@ PZ.grafica = (function () {
       tempo = (tempo + 0.0137) % 1;
       U.t.value = rt.texture; U.b.value = sotto.texture; U.tempo.value = tempo; U.bagliore.value = P.bagliore; U.vignetta.value = P.vignetta; U.grana.value = P.grana; U.aberra.value = P.aberra || 0;
       U.contrasto.value = P.contrasto; U.satura.value = P.satura; U.ombre.value.fromArray(P.ombre); U.luci.value.fromArray(P.luci); U.espo.value = P.espo || 1;
+      const rg = nome === 'strada' ? regia : null; U.scia.value = rg ? rg.scia : 0; U.oro.value = rg ? rg.oro : 0; if (rg) { U.aberra.value += rg.aberra; U.espo.value *= rg.espo; }
+      U.passa.value = pas.b > 0 || pas.a > 0 ? valorePassa() : 0; U.asp.value = dim.w / dim.h;
       passo(mat.fine, null);
       R.autoClear = ac;
     } catch (e) { console.warn('[grafica]', e); guasto = true; R.autoClear = true; R.setRenderTarget(null); R.render(scena, camera); }
@@ -166,6 +186,6 @@ PZ.grafica = (function () {
     if (Q.lente >= 2 && i > 0) { Q.lente = 0; Q.prima = voto; Q.da = livello; Q.prova = 1; imposta(ORDINE[i - 1]); }
   }
 
-  return { avvia: avvia, conosci: conosci, imposta: imposta, disegna: disegna, dim: dim, suCambio: function (f) { ascolta.push(f); if (R) f(livello, C.livelli[livello]); },
+  return { regia: regia, avvia: avvia, conosci: conosci, imposta: imposta, disegna: disegna, dim: dim, suCambio: function (f) { ascolta.push(f); if (R) f(livello, C.livelli[livello]); },
     livello: function () { return livello; }, telefono: function () { return telefono; }, gl2: function () { return gl2; }, hdr: function () { return hdr; }, get renderer() { return R; } };
 })();
