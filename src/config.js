@@ -280,7 +280,7 @@ PZ.CONFIG = {
     clacson: { ogni: [6, 9], da: 70, dopo: 18 },
 
     // SPECCHIETTO in alto: mostra il demone alle tue spalle quando si avvicina o dopo un errore
-    specchietto: { attivo: true, ogniFotogrammi: 3 }
+    specchietto: { attivo: true, ogniFotogrammi: 1 }   // (fase 131) il turno lo decide corsa.js: un fotogramma sì e uno no
   },
 
   // SCOGLIERA (finale, dal videoclip Pezzidicarne): quota del mare, la luna (posizione rispetto alla camera, raggio,

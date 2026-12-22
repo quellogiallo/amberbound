@@ -726,7 +726,7 @@ PZ.creaFinale = function (o) {
       pietra.visible = conPietra;
       try { renderer.compile(scena, camera); } catch (e) {}
       const viste = [[punto(S0, new V3()), SCENA], [SCENA.clone().add(new V3(0, 1.6, 0)), PIETRA_TERRA], [SCENA.clone().add(new V3(3, 2.5, 4)), SCENA]];
-      viste.forEach(function (v) { camera.position.copy(v[0]).y += 1.5; camera.lookAt(v[1]); camera.updateMatrixWorld(); cielo.aggiorna(camera.position); renderer.render(scena, camera); });
+      viste.forEach(function (v) { camera.position.copy(v[0]).y += 1.5; camera.lookAt(v[1]); camera.updateMatrixWorld(); cielo.aggiorna(camera.position); PZ.grafica.disegna(scena, camera, 'scogliera'); });
     });
     salvati.forEach(function (v) { v[0].visible = v[1]; v[0].frustumCulled = v[2]; });
     luceVicina.intensity = 0;

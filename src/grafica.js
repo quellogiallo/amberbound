@@ -10,7 +10,7 @@
 //   media  come alta ma con meno pixel e riflessi più piccoli
 //   base   niente effetti e niente riflessi: per i telefoni vecchi (le luci e i materiali nuovi restano)
 // Il livello si sceglie da solo; se durante il gioco i fotogrammi sono lenti scende di uno, e se scendere non serve
-// (per esempio telefono in risparmio energetico, fermo a 30 al secondo) torna su e non ci riprova.
+// (per esempio telefono in risparmio energetico, fermo a 30 al secondo) torna su e riprova più avanti.
 // Prove: ?grafica=alta  ?grafica=media  ?grafica=base
 //
 // Se qualcosa di questo file non funziona su un dispositivo (niente WebGL 2, niente immagini HDR, un errore) si passa a
@@ -30,7 +30,7 @@ PZ.grafica = (function () {
     let l = 'alta';
     if (!gl2) l = 'base';
     else if (telefono && ((navigator.deviceMemory && navigator.deviceMemory <= 3) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4 && !/iPhone|iPad/i.test(navigator.userAgent)))) l = 'media';
-    try { const s = localStorage.getItem('ambra.grafica'); if (gl2 && ORDINE.indexOf(s) >= 0) l = s; } catch (e) {}
+    try { const s = localStorage.getItem('ambra.grafica2'); if (gl2 && ORDINE.indexOf(s) >= 0) l = s; } catch (e) {}
     if (m && (gl2 || m[1] === 'base')) { l = m[1]; fissato = true; }
     imposta(l);
     let att = 0; window.addEventListener('resize', function () { clearTimeout(att); att = setTimeout(function () { imposta(livello); }, 180); });
@@ -117,6 +117,8 @@ PZ.grafica = (function () {
     try {
       const ac = R.autoClear; R.autoClear = true;
       R.setRenderTarget(rt); R.render(scena, camera);
+      // (fase 131) dalla seconda volta si ricopia solo il colore: profondità e maschera non servono più, e sui telefoni pesano
+      if (rt.isWebGLMultisampleRenderTarget) rt.depthBuffer = rt.stencilBuffer = false;
       R.autoClear = false;
       mat.soglia.uniforms.t.value = rt.texture; mat.soglia.uniforms.px.value.set(1 / dim.w, 1 / dim.h); mat.soglia.uniforms.soglia.value = P.soglia; passo(mat.soglia, catena[0].giu);
       for (let i = 1; i < 5; i++) { const s = catena[i - 1]; mat.giu.uniforms.t.value = s.giu.texture; mat.giu.uniforms.px.value.set(1 / s.w, 1 / s.h); passo(mat.giu, catena[i].giu); }
@@ -132,22 +134,30 @@ PZ.grafica = (function () {
   }
 
   // ---------- Qualità automatica ----------
-  const Q = { ultimo: 0, dt: [], lente: 0, prima: 0, prova: false, basta: false };
+  // (fase 131) Si guardano due cose su 90 fotogrammi: quanto dura quello tipico e quanti saltano. In risparmio energetico
+  // l'iPhone si ferma a 30 al secondo (33 ms) qualunque cosa si faccia: lì conta solo se i fotogrammi saltano. Se scendere
+  // di livello non serve si torna su, ma si riprova più avanti (prima ci si arrendeva per sempre alla prima prova).
+  const Q = { ultimo: 0, dt: [], lente: 0, prima: 0, prova: false, attesa: 0, fallite: 0 };
   function misura() {
-    if (fissato || Q.basta || document.hidden) return;
+    if (fissato || Q.fallite > 1 || document.hidden) return;
     const ora = performance.now(), d = ora - Q.ultimo; Q.ultimo = ora;
     if (d > 250 || d < 2) return;                          // pausa, cambio scena, due disegni nello stesso fotogramma
-    Q.dt.push(d); if (Q.dt.length < 100) return;
-    const med = Q.dt.sort(function (a, b) { return a - b; })[50]; Q.dt = [];
+    Q.dt.push(d); if (Q.dt.length < 90) return;
+    const v = Q.dt.sort(function (a, b) { return a - b; }), med = v[45]; Q.dt = [];
+    let salti = 0; v.forEach(function (x) { if (x > Math.max(25, med * 1.45)) salti++; }); salti /= 90;
+    const fermo30 = med > 31 && med < 35.5 && v[70] < 36.5;  // 30 al secondo regolari: è il limite del telefono
+    const voto = (fermo30 ? 16.7 : med) * (1 + 3 * salti);   // più è alto, peggio scorre
     if (Q.prova) {                                          // appena scesi: è servito?
+      if (Q.prova === 1) { Q.prova = 2; return; }           // il primo giro conta anche lo scatto del cambio
       Q.prova = false;
-      if (med > Q.prima * 0.88) { Q.basta = true; imposta(Q.da); try { localStorage.removeItem('ambra.grafica'); } catch (e) {} }
-      else try { localStorage.setItem('ambra.grafica', livello); } catch (e) {}
+      if (voto > Q.prima * 0.92) { Q.fallite++; Q.attesa = ora + 45000; imposta(Q.da); }
+      else try { localStorage.setItem('ambra.grafica2', livello); } catch (e) {}
       return;
     }
-    Q.lente = med > C.lento ? Q.lente + 1 : 0;
+    if (ora < Q.attesa) return;
+    Q.lente = voto > C.lento ? Q.lente + 1 : 0;
     const i = ORDINE.indexOf(livello);
-    if (Q.lente >= 3 && i > 0) { Q.lente = 0; Q.prima = med; Q.da = livello; Q.prova = true; imposta(ORDINE[i - 1]); }
+    if (Q.lente >= 2 && i > 0) { Q.lente = 0; Q.prima = voto; Q.da = livello; Q.prova = 1; imposta(ORDINE[i - 1]); }
   }
 
   return { avvia: avvia, imposta: imposta, disegna: disegna, dim: dim, suCambio: function (f) { ascolta.push(f); if (R) f(livello, C.livelli[livello]); },

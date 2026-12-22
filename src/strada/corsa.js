@@ -571,7 +571,9 @@ PZ.creaCorsa = function (opz) {
   const GIALLO = (function () {
     const m = new THREE.MeshBasicMaterial({ color: 0xfff23a, fog: false }), ms = m.clone(); ms.skinning = true;
     const luce = new THREE.PointLight(0xffe23a, 0, 7, 2); luce.position.set(0, 1.2, 0.2);
-    ciclista.bici.gruppo.add(luce);
+    // (fase 131) la luce sta nella scena e segue la bici: attaccata alla bici spariva a ogni lampeggio dopo un urto, e
+    // quando cambia il NUMERO di luci la scheda video deve rifare tutti i materiali (uno scatto ogni volta)
+    scena.add(luce);
     return { m: m, ms: ms, luce: luce, acceso: false };
   })();
   // (fase 115) LA LUMINESCENZA della Furia Gialla: un alone morbido attorno al ragazzo e una scia di bagliori che
@@ -624,7 +626,7 @@ PZ.creaCorsa = function (opz) {
     if (on) {                                            // pulsa tra giallo fluo, quasi bianco e ambra
       const p = Math.max(0.5 + 0.5 * Math.sin(t * 22) * 0.5, battito()), q = 0.5 + 0.5 * Math.sin(t * 9 + 1);   // (fase 115) a tempo
       GIALLO.m.color.setRGB(1, 0.86 + 0.14 * p, 0.12 + 0.55 * p * q); GIALLO.ms.color.copy(GIALLO.m.color);
-      GIALLO.luce.intensity = 1.6 + 0.8 * p;
+      GIALLO.luce.intensity = 1.6 + 0.8 * p; ciclista.bici.gruppo.getWorldPosition(GIALLO.luce.position); GIALLO.luce.position.y += 1.2; GIALLO.luce.position.z += 0.2;
     } else GIALLO.luce.intensity = 0;
   }
   // 100 frammenti: pausa e scelta. (Durante il rodaggio o fuori dalla corsa non succede niente.)
@@ -1169,29 +1171,43 @@ PZ.creaCorsa = function (opz) {
     intro.avvia();
   }
   let ultimo = 0;
+  // (fase 131) PASSO REGOLARE. Il telefono consegna i fotogrammi con piccole irregolarità (16, 18, 33 ms...): seguirle
+  // alla lettera fa tremare il movimento. Qui il passo segue la media recente e recupera piano la differenza, quindi il
+  // tempo totale (e la musica) resta esatto. Un salto grosso (gioco bloccato, cambio scena) si segue subito.
+  const ritmo = { m: 0, resto: 0 };
+  function regolare(dt) {
+    if (!ritmo.m || dt > ritmo.m * 2.6 || dt >= 0.05) { ritmo.m = Math.min(dt, 0.034); ritmo.resto = 0; return dt; }
+    ritmo.m += (dt - ritmo.m) * 0.12;
+    ritmo.resto += dt - ritmo.m;
+    const c = Math.max(-0.15 * ritmo.m, Math.min(0.15 * ritmo.m, ritmo.resto * 0.12)); ritmo.resto -= c;
+    return ritmo.m + c;
+  }
   function ciclo(ora) {
     if (!S.attiva) return;
     requestAnimationFrame(ciclo);
     if (S.pausa) { ultimo = ora; return; }                  // (fase 41) in pausa il mondo è fermo
-    const dt = ultimo ? Math.min(0.05, (ora - ultimo) / 1000) : 1 / 60;
+    const dt = regolare(ultimo ? Math.min(0.05, (ora - ultimo) / 1000) : 1 / 60);
     ultimo = ora;
     passo(dt);
     COL.aggiorna(dt, eventi.stato.buio);                   // (fase 28) blackout: il segnale della musica salta
     disegna();
   }
+  let turno = false;
   function disegna() {
     if ((S.fase === 'tombino' && tombino.attivo()) || (S.fase === 'morte' && S.morteSotto)) { tombino.disegna(); return; }    // (fase 80) la camera sotterranea
     ombre.aggiorna();                                   // (fase 72) le ombre seguono ragazzo, bici e auto
     const spec = S.fase === 'corsa';
     // le posizioni di tutti gli oggetti si calcolano una volta sola per fotogramma (prima lo faceva ogni disegno)
     scena.updateMatrixWorld(); const au = scena.autoUpdate; scena.autoUpdate = false;
-    if (spec) specchietto.immagine(scena, S.x, inseguimento.stato.dist);    // prima l'immagine dello specchietto
+    // (fase 131) un disegno in più per fotogramma, mai due: a turno lo specchietto e il riflesso dell'asfalto
+    turno = !turno; const conSpec = spec && specchietto.visibile() >= 0.02;
+    if (conSpec && turno) specchietto.immagine(scena, S.x, inseguimento.stato.dist);    // prima l'immagine dello specchietto
     // (fase 66) quando il demone è alle tue spalle (sotto la distanza delle manone) la telecamera non lo inquadra: si
     // vedono solo le manone sullo schermo (presenza.js); le sue braccia vere coprirebbero il ragazzo. Lo specchietto
     // (disegnato qui sopra) lo mostra comunque. Quando ti afferra, invece, si vede tutto.
     const ist = inseguimento.stato, via = spec && demone.visibile && ist.presa <= 0 && ist.respinta <= 0 && ist.dist < CFG.demone.presenza.da;
     if (via) { demone.gruppo.visible = false; occhi.spegni(demone); }
-    luceStrada.prima(renderer, camera);                 // (fase 130) lampioni, fari, riflessi sull'asfalto (src/strada/luce.js)
+    luceStrada.prima(renderer, camera, 0, !turno || S.fase !== 'corsa');   // (fase 130) lampioni, fari, riflessi sull'asfalto (src/strada/luce.js)
     PZ.grafica.disegna(scena, camera, 'strada');
     if (luceStrada.dopo) luceStrada.dopo();
     if (via) demone.gruppo.visible = true;
@@ -1223,6 +1239,8 @@ PZ.creaCorsa = function (opz) {
     scena.traverse(function (o) { salvati.push([o, o.visible, o.frustumCulled]); o.visible = o.isLight ? luciAccese.has(o) : true; o.frustumCulled = false; });
     camera.updateMatrixWorld();
     renderer.render(scena, camera);
+    // (fase 131) e nelle immagini della grafica nuova (scena HDR e riflesso): il telefono prepara ogni materiale per OGNI tipo di immagine
+    try { luceStrada.prima(renderer, camera, 0, true); PZ.grafica.disegna(scena, camera, 'strada'); luceStrada.dopo(); } catch (e) { console.warn(e); }
     const cs = specchietto.camera; cs.position.set(0, 2.05, 0.35); cs.lookAt(0, 1.35, 18); cs.updateMatrixWorld();
     renderer.render(scena, cs);
     specchietto.prepara(scena);                       // e dentro l'immagine dello specchietto

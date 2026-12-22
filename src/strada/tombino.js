@@ -814,7 +814,7 @@ PZ.creaTombino = function (o) {
       renderer.compile(sc, cam);
       // (fase 83) disegna una volta TUTTO, anche fuori inquadratura: immagini e programmi pronti prima di scendere
       const salvati = []; sc.traverse(function (o) { salvati.push([o, o.frustumCulled]); o.frustumCulled = false; });
-      renderer.setRenderTarget(null); renderer.render(sc, cam);
+      renderer.setRenderTarget(null); renderer.render(sc, cam); PZ.grafica.disegna(sc, cam, 'sotto');
       salvati.forEach(function (v) { v[0].frustumCulled = v[1]; });
       demoneS.nascondi();
       if (falliti()) { semplifica(); renderer.render(sc, cam); }
