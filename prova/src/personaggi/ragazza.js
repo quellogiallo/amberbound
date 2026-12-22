@@ -28,11 +28,11 @@ PZ.creaRagazza = function (scena, posa, seme, opzioni) {
   const manica = fredda(S.materiale({ colori: VESTITO, pieghe: 10, pendenza: 0.9, coste: 3, seme: 63 }));
   // pelle: bianchissima per il fantasma; nella cameretta un incarnato naturale (stessi quattro toni, stesse ombre)
   const PELLE = NATURALE ? [0xc4927e, 0xdcab93, 0xedc1a8, 0xf7d5bf] : [0xaeb7c3, 0xc9d1da, 0xdde3e9, 0xeef2f6];
-  const pelle = fredda(S.materiale({ colori: PELLE, pieghe: 0, seme: 64, dipingi: function (m, C, Lt, rnd) {
+  const pelle = fredda(S.materiale({ materia: 'pelle', colori: PELLE, pieghe: 0, seme: 64, dipingi: function (m, C, Lt, rnd) {
     for (let j = 0; j < Lt; j++) for (let i = 0; i < Lt; i++) if (rnd() < 0.06) m(i, j, C[0], 0.35);
   } }), 1.6);
   const CAPELLI = [0x0b0710, 0x130c18, 0x1c1222, 0x2a1a2d];
-  const capelli = fredda(S.materiale({ colori: CAPELLI, pieghe: 22, piegheIn: [0, 1], pendenza: 0.05, seme: 65 }), 0.6);
+  const capelli = fredda(S.materiale({ grezzo: true, colori: CAPELLI, pieghe: 22, piegheIn: [0, 1], pendenza: 0.05, seme: 65 }), 0.6);
   const scarpe = fredda(S.materiale({ colori: [0x0e0c12, 0x16131b, 0x201b26, 0x2c2633], pieghe: 2, seme: 66 }), 0.4);
   // il viso: dipinto a pixel come quello del ragazzo (u attorno alla testa, davanti a u = 0,5; v dal mento in su)
   const viso = (function () {

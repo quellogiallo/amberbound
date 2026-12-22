@@ -112,6 +112,7 @@ PZ.grafica = (function () {
   let guasto = false;
   function disegna(scena, camera, nome) {
     registraPunti(scena);
+    if (PZ.camG) { camera.getWorldPosition(PZ.camG.value); PZ.tempoM.value = performance.now() / 1000 % 1000; const pb = C.profili[nome]; if (pb && pb.bordo) PZ.bordoM.value.fromArray(pb.bordo); }   // per i materiali dei personaggi
     if (!rt || guasto) { R.setRenderTarget(null); R.render(scena, camera); misura(); return; }
     const P = C.profili[nome] || C.profili.strada, U = mat.fine.uniforms;
     try {

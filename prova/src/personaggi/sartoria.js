@@ -136,6 +136,17 @@ PZ.sartoria = (function () {
     if (o.costeSopra) coste(0, o.costeSopra - 1);
     if (o.dipingi) o.dipingi(metti, C, L, rnd);
     q.putImageData(img, 0, 0);
+    // (fase 133) lo stesso disegno, ma morbido: ingrandito 6 volte sfumando i pixel, con i fili della stoffa. Le pieghe
+    // diventano pieghe vere invece di gradini. grezzo: true = com'era (la frangia della ragazza non si tocca)
+    if (PZ.grafica && PZ.grafica.gl2() && !o.grezzo) {
+      const K = 6, c2 = document.createElement('canvas'); c2.width = c2.height = L * K;
+      const g = c2.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+      for (let dx = -1; dx <= 1; dx++) g.drawImage(cv, dx * L * K, 0, L * K, L * K);       // (anche ai lati: la cucitura non si vede)
+      for (let i = 0; i < 2600; i++) { g.fillStyle = rnd() < 0.5 ? 'rgba(0,0,0,.16)' : 'rgba(255,250,240,.045)'; g.fillRect(rnd() * L * K, rnd() * L * K, 1 + rnd() * 3, 1); }
+      const t2 = new THREE.CanvasTexture(c2); t2.magFilter = THREE.LinearFilter; t2.minFilter = THREE.LinearMipmapLinearFilter; t2.anisotropy = 4;
+      t2.wrapS = t2.wrapT = THREE.RepeatWrapping;
+      return t2;
+    }
     const t = new THREE.CanvasTexture(cv);
     t.magFilter = t.minFilter = THREE.NearestFilter;
     t.generateMipmaps = false;
@@ -145,7 +156,7 @@ PZ.sartoria = (function () {
   function materiale(o, colore) {
     const m = new THREE.MeshPhongMaterial({ map: tessuto(o), specular: 0x000000, shininess: 0, flatShading: true });
     m.userData.colore = colore;
-    return m;
+    return o.grezzo ? m : PZ.materia(m, o.materia || 'stoffa');
   }
   return { loft: loft, anello: anello, tessuto: tessuto, materiale: materiale, caso: caso };
 })();

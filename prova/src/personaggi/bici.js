@@ -3,10 +3,11 @@
 // Misure da bici da città per un ragazzo di 1,75 m: ruote da 26" (raggio 0,33 m), passo 1,05 m, sella a 0,95 m.
 PZ.creaBici = function (scena) {
   const C = PZ.CONFIG.colori;
-  const opaco = function (o) { o.flatShading = true; o.specular = o.specular || 0x000000; o.shininess = o.shininess || 0; return new THREE.MeshPhongMaterial(o); };
+  const opaco = function (o) { o.flatShading = true; o.specular = o.specular || 0x000000; o.shininess = o.shininess || 0; return new THREE.MeshPhongMaterial(o); };   // (fase 133) e poi PZ.materia: vernice e metallo lucidi
   const giallo = opaco({ color: C.giallo, emissive: 0x161b00, specular: 0x2a2a20, shininess: 18 });
   const scuro = opaco({ color: 0x0a0c11 });
   const metallo = opaco({ color: 0x353c4c, specular: 0x1c2026, shininess: 12 });
+  PZ.materia(giallo, 'vernice'); PZ.materia(metallo, 'metallo'); PZ.materia(scuro, 'pelle');
 
   const R = 0.33;                                  // raggio delle ruote
   const radice = new THREE.Group();                // punto a terra a metà tra le ruote: posizione, direzione, pendenza
@@ -20,7 +21,7 @@ PZ.creaBici = function (scena) {
   const asseZ = new THREE.Vector3(0, 0, 1);
   function tubo(a, b, spessore, materiale, genitore) {
     const da = new THREE.Vector3().fromArray(a), db = new THREE.Vector3().fromArray(b);
-    const m = new THREE.Mesh(new THREE.BoxGeometry(spessore, spessore, da.distanceTo(db)), materiale);
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(spessore * 0.56, spessore * 0.56, da.distanceTo(db), 8).rotateX(Math.PI / 2), materiale);   // (fase 133) tubi tondi
     m.position.copy(da).add(db).multiplyScalar(0.5);
     m.quaternion.setFromUnitVectors(asseZ, db.clone().sub(da).normalize());
     m.castShadow = true;
@@ -61,15 +62,16 @@ PZ.creaBici = function (scena) {
   function ruota(z) {
     const g = new THREE.Group();
     g.position.set(0, R, z);
-    const gomma = new THREE.Mesh(new THREE.TorusGeometry(R - 0.026, 0.028, 4, 14), scuro);
+    const gomma = new THREE.Mesh(new THREE.TorusGeometry(R - 0.024, 0.026, 6, 28), scuro);
     gomma.rotation.y = Math.PI / 2;
     gomma.castShadow = true;
     g.add(gomma);
-    for (let i = 0; i < 3; i++) {
-      const raggio = new THREE.Mesh(new THREE.BoxGeometry(0.012, 2 * (R - 0.05), 0.012), metallo);
-      raggio.rotation.x = i * Math.PI / 3;
-      g.add(raggio);
-    }
+    // (fase 133) cerchio di metallo e raggi sottili, uniti in un pezzo solo
+    const pz = [new THREE.TorusGeometry(R - 0.056, 0.01, 4, 28).rotateY(Math.PI / 2)];
+    for (let i = 0; i < 7; i++) pz.push(new THREE.BoxGeometry(0.006, 2 * (R - 0.055), 0.006).rotateX(i * Math.PI / 7));
+    const pos = [], nor = []; pz.forEach(function (q) { const w = q.toNonIndexed(); pos.push.apply(pos, Array.from(w.attributes.position.array)); nor.push.apply(nor, Array.from(w.attributes.normal.array)); });
+    const gr = new THREE.BufferGeometry(); gr.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); gr.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+    g.add(new THREE.Mesh(gr, metallo));
     g.add(new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.05, 0.05), metallo));
     telaio.add(g);
     return g;
