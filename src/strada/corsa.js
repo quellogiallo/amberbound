@@ -37,7 +37,9 @@ PZ.creaCorsa = function (opz) {
       reset: function () { tutte.forEach(function (s) { s.nascondi(); }); occupate.length = 0; }
     };
   })();
-  const transenne = PZ.creaTransenne(scena, citta.materiali, 24);
+  // (fase 130) le transenne hanno una vernice tutta loro, catarifrangente: si vedono da lontano anche nella strada più scura
+  const matTransenne = citta.materiali.colori.clone(); matTransenne.userData.ostacolo = true;
+  const transenne = PZ.creaTransenne(scena, Object.assign({}, citta.materiali, { colori: matTransenne }), 24);
   const frammenti = PZ.creaFrammenti(scena, D.velocitaIniziale);
   const ragazze = PZ.creaRagazze(scena, { seduta: 2, ginocchio: 2, rannicchiata: 2, piedi: 2, fissa: 2, braccia: 2 });
   const orologio = PZ.creaOrologio(scena, D.velocitaIniziale);      // l'orologio daliniano (raro): rallenta il mondo
@@ -68,6 +70,7 @@ PZ.creaCorsa = function (opz) {
   ombre.segui(ciclista.ragazzo.gruppo);
   traffico.auto.forEach(function (a) { ombre.segui(a.gruppo, { macchia: [a.W / 2 + 0.3, a.L / 2 + 0.35] }); });
   const atmosfera = PZ.creaAtmosfera(scena, citta);
+  let luceStrada = { prima: function () {} };               // (fase 130) nasce in fondo, quando la scena è completa
   const inseguimento = PZ.creaInseguimento(demone);
   const specchietto = PZ.creaSpecchietto(renderer);
   let eventi = null;    // blackout e sensi di colpa (creati più sotto, quando c'è l'interfaccia)
@@ -1188,7 +1191,9 @@ PZ.creaCorsa = function (opz) {
     // (disegnato qui sopra) lo mostra comunque. Quando ti afferra, invece, si vede tutto.
     const ist = inseguimento.stato, via = spec && demone.visibile && ist.presa <= 0 && ist.respinta <= 0 && ist.dist < CFG.demone.presenza.da;
     if (via) { demone.gruppo.visible = false; occhi.spegni(demone); }
-    renderer.render(scena, camera);
+    luceStrada.prima(renderer, camera);                 // (fase 130) lampioni, fari, riflessi sull'asfalto (src/strada/luce.js)
+    PZ.grafica.disegna(scena, camera, 'strada');
+    if (luceStrada.dopo) luceStrada.dopo();
     if (via) demone.gruppo.visible = true;
     scena.autoUpdate = au;
     if (spec) specchietto.sovrapponi();                                      // poi la si appoggia sopra
@@ -1325,6 +1330,8 @@ PZ.creaCorsa = function (opz) {
     ciclista: ciclista, camera: camera, scena: scena, renderer: renderer, intro: intro, inseguimento: inseguimento, demone: demone, occhi: occhi,
     branco: branco, ragazze: ragazze, apparizioni: apparizioni, transenne: transenne, specchietto: specchietto, atmosfera: atmosfera, quota: quota,
     frammenti: frammenti, raccolta: PZ.raccolta, eventi: eventi, orologio: orologio, salvia: salvia, paranoia: paranoia, mostraConto: mostraConto, sciogli: sciogli, manata: manata, prendiSalvia: prendiSalvia, prendiOrologio: prendiOrologio, tombino: tombino, scendi: scendi };
+  luceStrada = PZ.creaLuceStrada({ scena: scena, citta: citta, traffico: traffico });
+  corsa.luceStrada = luceStrada;
   window.__strada = corsa;   // utile per le prove automatiche
   return corsa;
 };

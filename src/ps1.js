@@ -39,7 +39,7 @@ PZ.ps1 = (function () {
     const t = new THREE.CanvasTexture(c);
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
     t.magFilter = THREE.NearestFilter;
-    t.minFilter = THREE.NearestFilter;
+    t.minFilter = THREE.NearestMipmapLinearFilter;       // (fase 130) da vicino i pixel restano, da lontano non sfarfallano
     t.repeat.set(ripetiX, ripetiY);
     return t;
   }
@@ -55,9 +55,9 @@ PZ.ps1 = (function () {
       for (let x = 0; x < lato; x++) {
         const d = Math.hypot(x + 0.5 - lato / 2, y + 0.5 - lato / 2) / (lato / 2);
         let a = Math.max(0, 1 - d);
-        a = Math.floor(a * a * fasce) / fasce;
+        a = a * a;                                       // (fase 130) sfumato: prima era a fasce ("fasce" non si usa più)
         const k = (y * lato + x) * 4;
-        img.data[k] = r; img.data[k + 1] = g; img.data[k + 2] = b; img.data[k + 3] = Math.round(a * 255);
+        img.data[k] = r; img.data[k + 1] = g; img.data[k + 2] = b; img.data[k + 3] = Math.min(255, Math.floor(a * 255 + ((x * 7 + y * 13) % 16) / 16));
       }
     }
     ctx.putImageData(img, 0, 0);

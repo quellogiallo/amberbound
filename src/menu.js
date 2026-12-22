@@ -9,7 +9,7 @@ PZ.creaSfondoMenu = function (renderer) {
   const camera = new THREE.PerspectiveCamera(50, SCH.larghezzaInterna / SCH.altezzaInterna, 0.1, 2500);
 
   // ---------- Il cielo del tramonto: viola in alto, rosso, poi arancio e ambra sull'orizzonte (a fasce, PS1) ----------
-  const righe = 40, cv = document.createElement('canvas'); cv.width = 1; cv.height = righe;
+  const righe = 160, cv = document.createElement('canvas'); cv.width = 1; cv.height = righe;
   const g = cv.getContext('2d');
   const cima = new THREE.Color(0x1c1236), viola = new THREE.Color(0x5a2a5a), rosso = new THREE.Color(0xc0504a), ambra = new THREE.Color(0xffb04a), sotto = new THREE.Color(0x6a3a3a);
   for (let i = 0; i < righe; i++) {
@@ -19,7 +19,7 @@ PZ.creaSfondoMenu = function (renderer) {
     else c = ambra.clone().lerp(sotto, Math.min(1, (k - 0.5) * 6));
     g.fillStyle = '#' + c.getHexString(); g.fillRect(0, i, 1, 1);
   }
-  const texCielo = new THREE.CanvasTexture(cv); texCielo.magFilter = texCielo.minFilter = THREE.NearestFilter;
+  const texCielo = new THREE.CanvasTexture(cv); texCielo.magFilter = texCielo.minFilter = THREE.LinearFilter;   // (fase 130) sfumato
   const cielo = new THREE.Mesh(new THREE.SphereGeometry(900, 24, 16), new THREE.MeshBasicMaterial({ map: texCielo, side: THREE.BackSide, fog: false, depthWrite: false }));
   cielo.renderOrder = -10; scena.add(cielo);
   // il sole: basso sul mare, davanti a loro (un disco e due aloni a fasce)
@@ -142,7 +142,7 @@ PZ.creaSfondoMenu = function (renderer) {
     oceano.aggiorna(M.t);
     const w = renderer.domElement.width, h = renderer.domElement.height;
     if (Math.abs(camera.aspect - w / h) > 1e-3) { camera.aspect = w / h; camera.updateProjectionMatrix(); }
-    renderer.render(scena, camera);
+    PZ.grafica.disegna(scena, camera, 'menu');
     return M.nero;
   }
   // (fase 82b) disegna una volta TUTTO (anche ciò che è fuori inquadratura): programmi e immagini pronti prima di partire

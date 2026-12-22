@@ -689,7 +689,7 @@ PZ.creaFinale = function (o) {
     if (F.fase === 'spenta' || F.fase === 'chiusa' || F.fase === 'attesa') return;
     cielo.aggiorna(camera.position);
     ombre.aggiorna();                                     // (fase 72)
-    renderer.render(scena, camera);
+    PZ.grafica.disegna(scena, camera, 'scogliera');
   }
   let ultimo = 0, giraDaSolo = true;
   function ciclo(ora) {

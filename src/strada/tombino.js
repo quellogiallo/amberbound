@@ -802,7 +802,7 @@ PZ.creaTombino = function (o) {
     const w = renderer.domElement.width, h = renderer.domElement.height;
     if (Math.abs(cam.aspect - w / h) > 1e-3) { cam.aspect = w / h; cam.updateProjectionMatrix(); }
     renderer.setRenderTarget(null); const ac = renderer.autoClear; renderer.autoClear = true;
-    try { renderer.render(sc, cam); DG.render++; DG.calls = renderer.info.render.calls; DG.tri = renderer.info.render.triangles; } catch (e) { renderer.autoClear = ac; guasto('disegno', e); return; }
+    try { PZ.grafica.disegna(sc, cam, 'sotto'); DG.render++; DG.calls = renderer.info.render.calls; DG.tri = renderer.info.render.triangles; } catch (e) { renderer.autoClear = ac; guasto('disegno', e); return; }
     renderer.autoClear = ac;
     if (!semplice && controlli < 3) { controlli++; if (falliti()) { semplifica(); renderer.render(sc, cam); } }
   }

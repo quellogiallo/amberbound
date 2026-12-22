@@ -11,6 +11,7 @@
   html, body { margin: 0; height: 100%; background: #0d0710; overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; }
   #stage { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); background: #000; overflow: hidden; font-family: monospace; font-weight: bold; }
   #stage canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+  #stage.nitido > canvas { image-rendering: auto; }   /* (fase 130) l'immagine ora è in alta risoluzione */
   #stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(20, 0, 20, .55) 100%); }
   .ui { position: absolute; z-index: 3; }
   /* inventario */
@@ -516,7 +517,7 @@
 <!-- (fase 74) CARICAMENTO: mentre il browser scarica il gioco, una piccola pietra d'ambra gira e sopra c'è la percentuale.
      La percentuale conta i file del gioco già arrivati (data-file = quanti sono: aggiornalo se aggiungi un <script>);
      quando la pagina è pronta arriva a 100% e la schermata sfuma. È tutta qui: non dipende da nient'altro del gioco. -->
-<div id="ambraCarica" data-file="51">
+<div id="ambraCarica" data-file="53">
   <b id="ambraCaricaT">AMBERBOUND</b>
   <b id="ambraCaricaN">0%</b>
   <canvas id="ambraPietra" width="300" height="230" aria-hidden="true"></canvas>
@@ -721,7 +722,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>window.THREE || document.write('<script src="vendor/three.min.js"><\/script>');</script>
 <script src="src/config.js"></script>
-<script src="src/ps1.js"></script>
+<script src="src/ps1.js"></script><script src="src/grafica.js"></script>
 <script src="src/ombre.js"></script>
 <script src="src/strada/fluido.js"></script>
 <script src="src/luna.js"></script>
@@ -753,6 +754,7 @@
 <script src="src/strada/apparizioni.js"></script>
 <script src="src/strada/ciclista.js"></script>
 <script src="src/strada/atmosfera.js"></script>
+<script src="src/strada/luce.js"></script>
 <script src="src/strada/eventi.js"></script>
 <script src="src/strada/paranoia.js"></script>
 <script src="src/strada/presenza.js"></script>

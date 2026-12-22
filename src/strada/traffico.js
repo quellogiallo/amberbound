@@ -59,7 +59,7 @@ PZ.creaTraffico = function (scena, citta, opz) {
       gr.addColorStop(0, 'rgba(255,255,240,1)'); gr.addColorStop(0.3, 'rgba(255,240,200,0.75)'); gr.addColorStop(1, 'rgba(255,230,180,0)');
       g.fillStyle = gr; g.fillRect(cx - 10, 0, 20, 16);
     });
-    const t = new THREE.CanvasTexture(c); t.magFilter = t.minFilter = THREE.NearestFilter; return t;
+    const t = new THREE.CanvasTexture(c); t.magFilter = t.minFilter = THREE.LinearFilter; return t;
   })();
   const texFascio = (function () {   // luce dei fari sull'asfalto, davanti all'auto
     const c = document.createElement('canvas'); c.width = 16; c.height = 32;
@@ -68,7 +68,7 @@ PZ.creaTraffico = function (scena, citta, opz) {
     g.fillStyle = gr; g.fillRect(0, 0, 16, 32);
     const gx = g.createLinearGradient(0, 0, 16, 0); gx.addColorStop(0, 'rgba(0,0,0,1)'); gx.addColorStop(0.25, 'rgba(0,0,0,0)'); gx.addColorStop(0.75, 'rgba(0,0,0,0)'); gx.addColorStop(1, 'rgba(0,0,0,1)');
     g.globalCompositeOperation = 'destination-out'; g.fillStyle = gx; g.fillRect(0, 0, 16, 32);
-    const t = new THREE.CanvasTexture(c); t.magFilter = t.minFilter = THREE.NearestFilter; return t;
+    const t = new THREE.CanvasTexture(c); t.magFilter = t.minFilter = THREE.LinearFilter; return t;
   })();
   const geoFari = new THREE.PlaneGeometry(1.9, 0.62);
   const geoFascio = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
@@ -626,7 +626,7 @@ PZ.creaTraffico = function (scena, citta, opz) {
   reset(0);
   function guida(lista) { st.guida = (lista || []).slice(); }
   function richiediManata(opz) { st.manataRichiesta = true; st.manataOpz = opz || {}; }
-  return { davantiVicino: davantiVicino, sfiorate: sfiorate, sfiorateFerme: sfiorateFerme, pausaSuoni: pausaSuoni, guida: guida, richiediManata: richiediManata, MANO: MANO, aggiorna: aggiorna, reset: reset, controlla: controlla, urta: urta, attive: attive, auto: auto, statiche: statiche, righe: righe,
+  return { matFascio: matFascio, davantiVicino: davantiVicino, sfiorate: sfiorate, sfiorateFerme: sfiorateFerme, pausaSuoni: pausaSuoni, guida: guida, richiediManata: richiediManata, MANO: MANO, aggiorna: aggiorna, reset: reset, controlla: controlla, urta: urta, attive: attive, auto: auto, statiche: statiche, righe: righe,
     stato: st, prossimoArrivo: prossimoArrivo, transennaDavanti: transennaDavanti, V0: V0, VC: VC, ORIZZ_METRI: (ORIZZ + 1) * V0, pianifica: pianifica, valida: valida,
     silenzia: silenzia, ascolta: ascolta, buio: buio, strada: strada };
 };

@@ -5,7 +5,7 @@ PZ.creaCielo = function (scena) {
   const rnd = PZ.ps1.casuale(11);
 
   // Cielo: una grande sfera vista da dentro, con un gradiente a fasce (poche righe di colore = look PS1)
-  const righe = 32;
+  const righe = 128;
   const cv = document.createElement('canvas');
   cv.width = 1;
   cv.height = righe;
@@ -20,8 +20,8 @@ PZ.creaCielo = function (scena) {
     g.fillRect(0, i, 1, 1);
   }
   const texCielo = new THREE.CanvasTexture(cv);
-  texCielo.magFilter = THREE.NearestFilter;
-  texCielo.minFilter = THREE.NearestFilter;
+  texCielo.magFilter = THREE.LinearFilter;                  // (fase 130) sfumato, senza fasce
+  texCielo.minFilter = THREE.LinearFilter;
   const cielo = new THREE.Mesh(
     new THREE.SphereGeometry(900, 24, 16),
     new THREE.MeshBasicMaterial({ map: texCielo, side: THREE.BackSide, fog: false, depthWrite: false })

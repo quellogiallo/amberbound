@@ -7,12 +7,21 @@
 // valori si ricalcolano da capo a partire da k, quindi con buio = 0 tutto torna esattamente com'era.
 PZ.creaAtmosfera = function (scena, citta) {
   const MAT = citta.materiali, L = citta.luci, cielo = citta.cielo;
-  const tappe = {
+  // (fase 130) NERO E AMBRA: la notte è scura e calda all'orizzonte, viola nelle ombre; la luce viene da lampioni, fari,
+  // vetrine e luna (src/strada/luce.js). Salendo la paranoia si passa al viola e poi al rosso vino, come prima.
+  // Senza luce vera (telefoni senza WebGL 2) restano i colori originali, più chiari
+  const nuova = !!(PZ.grafica && PZ.grafica.gl2());
+  const tappe = nuova ? {
+    nebbia: [0x33210f, 0x33172b, 0x3a1322], medio: [0x170f1c, 0x1a0c26, 0x200918], alto: [0x050409, 0x07040f, 0x09030b],
+    emi: [0x7a6a9c, 0x7a5a9a, 0x874468], luna: [0xffd98a, 0xffbf7a, 0xff9258],
+    finestre: [0xffffff, 0xffd9a0, 0xff8a60]
+  } : {
     nebbia: [0x262d57, 0x2b1f4c, 0x37162e], medio: [0x151a3c, 0x19123a, 0x1e0b20], alto: [0x060818, 0x07061a, 0x080310],
     emi: [0x7480b8, 0x7d66aa, 0x8a4c76], luna: [0xb8c4ff, 0xc6a9ff, 0xff9a6a],
     finestre: [0xffffff, 0xffd9a0, 0xff8a60]
   };
-  const forza = { emi: [0.85, 0.7, 0.55], amb: [0.35, 0.28, 0.2], luna: [0.4, 0.36, 0.32], finestre: [1, 0.88, 0.72] };
+  const forza = nuova ? { emi: [0.62, 0.56, 0.5], amb: [0.26, 0.22, 0.18], luna: [0.34, 0.32, 0.3], finestre: [0.78, 0.72, 0.62] }
+    : { emi: [0.85, 0.7, 0.55], amb: [0.35, 0.28, 0.2], luna: [0.4, 0.36, 0.32], finestre: [1, 0.88, 0.72] };
   const c1 = new THREE.Color(), c2 = new THREE.Color(), cOut = new THREE.Color();
   function col(arr, k, out) {
     const t = k < 0.5 ? k / 0.5 : (k - 0.5) / 0.5, a = k < 0.5 ? arr[0] : arr[1], b = k < 0.5 ? arr[1] : arr[2];

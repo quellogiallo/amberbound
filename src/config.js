@@ -10,6 +10,30 @@ PZ.CONFIG = {
   tremolioVertici: false,
   schermo: { larghezzaInterna: 360, altezzaInterna: 640 },   // formato verticale 9:16, ingrandito a pixel netti
 
+  // (fase 130) GRAFICA PREMIUM (src/grafica.js e src/strada/luce.js; ramo grafica-premium). La risoluzione qui sopra vale
+  // ormai solo come proporzione 9:16. livelli: altezza = pixel in verticale (al massimo); bordi = antialiasing;
+  // riflessi = grandezza della strada riflessa nell'asfalto (0 = riflesso finto, leggero). lento = millisecondi per
+  // fotogramma oltre i quali la qualità scende da sola. profili, scena per scena: soglia e bagliore delle luci; ombre =
+  // tinta aggiunta alle zone scure; luci = tinta delle zone chiare; contrasto, satura, vignetta, grana, aberra (colori che
+  // si separano ai bordi)
+  grafica: {
+    lento: 23,
+    livelli: {
+      alta: { altezzaComputer: 1920, altezzaTelefono: 1280, bordi: 4, riflessi: 0.5 },
+      media: { altezzaComputer: 1280, altezzaTelefono: 960, bordi: 4, riflessi: 0.3 },
+      base: { altezzaComputer: 960, altezzaTelefono: 800, bordi: 0, riflessi: 0 }
+    },
+    profili: {
+      strada: { soglia: 0.86, bagliore: 0.6, vignetta: 0.42, grana: 0.022, aberra: 0.02, contrasto: 0.3, satura: 1.08, ombre: [0.018, 0.004, 0.034], luci: [1.05, 1, 0.9] },
+      sotto: { soglia: 0.7, bagliore: 0.7, vignetta: 0.35, grana: 0.024, aberra: 0.012, contrasto: 0.12, satura: 1.04, ombre: [0.014, 0.006, 0.02], luci: [1.04, 1, 0.92] },
+      menu: { soglia: 0.8, bagliore: 0.7, vignetta: 0.3, grana: 0.02, aberra: 0.01, contrasto: 0.16, satura: 1.05, ombre: [0.016, 0.004, 0.026], luci: [1.04, 1, 0.92] },
+      cameretta: { espo: 0.8, soglia: 1.0, bagliore: 0.22, vignetta: 0.26, grana: 0.018, aberra: 0, contrasto: 0.1, satura: 1.02, ombre: [0.008, 0.002, 0.014], luci: [1.02, 1, 0.96] },
+      scogliera: { soglia: 0.72, bagliore: 0.75, vignetta: 0.32, grana: 0.022, aberra: 0.01, contrasto: 0.16, satura: 1.05, ombre: [0.006, 0.004, 0.02], luci: [1.05, 1, 0.9] }
+    },
+    // luce della strada: colori di lampioni, fari e luna; quanto sono forti; quanto si vedono i fasci nella foschia
+    strada: { lampione: 0xffb24a, forzaLampioni: 0.85, faro: 0xffe9c0, forzaFari: 1.3, luna: 0xffd24a, fasci: 0.11 }
+  },
+
   // AUDIO. Per usare un tuo suono per la scatola musicale: metti il file nella cartella "audio" e scrivi qui il nome,
   // per esempio  scatolaMusicale: 'audio/scatola-musicale.mp3'.  Con null suona un suono di prova generato dal gioco.
   // (fase 119) COLONNA SONORA della corsa: "OCCHI ADDOSSO" (versione videogioco, file nuovo). Il brano parte sul battere

@@ -33,6 +33,7 @@
       stage.style.fontSize = Math.max(8, h / 40) + 'px';       // l'interfaccia si scala con lo schermo
     }
     window.addEventListener('resize', adatta); adatta();
+    PZ.grafica.avvia(renderer, stage);                  // (fase 130) risoluzione, bagliore, colore (src/grafica.js)
     const esamina = PZ.creaEsamina({ scena: scena, camera: camera, stage: stage });   // (fase 60) oggetti da girare
     // (fase 81) lo sfondo del menu: loro due che camminano mano nella mano sulla scogliera al tramonto (src/menu.js)
     let sfondoMenu = null;
@@ -573,7 +574,7 @@
       camera.position.copy(camPos);
       if (scossa > 0) { scossa -= dt; camera.position.x += (Math.random() - 0.5) * scossa * 0.5; camera.position.y += (Math.random() - 0.5) * scossa * 0.4; }
       camera.lookAt(camFuoco);
-      renderer.render(scena, camera);
+      PZ.grafica.disegna(scena, camera, 'cameretta');
     }
     requestAnimationFrame(ciclo);
 

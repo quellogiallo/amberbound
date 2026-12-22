@@ -92,8 +92,8 @@ PZ.creaInseguimento = function (demone) {
 // Si disegna in una texture a parte, solo quando serve e un fotogramma ogni pochi: costa poco.
 PZ.creaSpecchietto = function (renderer) {
   const CFG = PZ.CONFIG.strada.specchietto;
-  const W = 160, H = 64;
-  const rt = new THREE.WebGLRenderTarget(W, H, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
+  const W = 400, H = 160;                                // (fase 130) più nitido (prima 160 x 64 a pixel)
+  const rt = new THREE.WebGLRenderTarget(W, H, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
   // nello specchietto la nebbia è più fitta: dietro di te la strada sparisce nel buio dopo pochi metri, il demone
   // (che la nebbia non copre) resta ben visibile, e le auto già passate escono di scena senza "sparire" a vista
   const NEBBIA_DIETRO = { vicino: 5, lontano: 30 };

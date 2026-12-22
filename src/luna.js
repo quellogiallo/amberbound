@@ -46,7 +46,7 @@ PZ.lunaVolto = function (genitore, o) {
   fondo.getContext('2d').drawImage(lv, 0, 0);
   PZ.disegnaVolto(vg, uVolto * 128, yVolto, gialla, 0, 0);
   const texLuna = new THREE.CanvasTexture(lv);
-  texLuna.magFilter = THREE.NearestFilter;
+  texLuna.magFilter = THREE.LinearFilter;
   texLuna.minFilter = THREE.NearestFilter;
   texLuna.wrapS = THREE.RepeatWrapping;
 
