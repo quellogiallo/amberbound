@@ -151,7 +151,8 @@ PZ.textureCitta = function () {
     [1, 17, 33, 49].forEach(function (x) {
       g.fillStyle = '#26262a'; g.fillRect(x - 0.4, 19.6, 14.8, 12.4);
       for (let y = 20; y < 32; y += 0.62) sfuma(g, x, y, 14, 0.56, '#868a90', '#4c4f55');
-      if (r() < 0.6) { g.lineCap = 'round'; g.lineWidth = 0.75; g.strokeStyle = 'rgba(232,190,30,.85)'; g.beginPath(); g.moveTo(x + 2.4, 28.6); g.bezierCurveTo(x + 3.2, 22, x + 5, 23, x + 4.8, 27.6); g.bezierCurveTo(x + 6.4, 22, x + 8.4, 23, x + 7.6, 28); g.bezierCurveTo(x + 9.2, 24, x + 11.8, 24, x + 11, 28.8); g.stroke(); g.strokeStyle = 'rgba(10,8,10,.8)'; g.lineWidth = 0.3; g.stroke(); }
+      // (fase 132) firme con la bomboletta, nel font del gioco
+      if (r() < 0.6) { const t = x === 1 ? 'GENOS' : x === 17 ? 'AMBRA' : x === 33 ? 'OCCHI' : 'GENOS'; g.save(); g.translate(x + 7, 29.4); g.rotate(-0.07 + (x % 3) * 0.05); g.textAlign = 'center'; g.font = '8px OcchiAddossoUrlo, Impact, sans-serif'; const k = 10.5 / Math.max(1, g.measureText(t).width); g.scale(k, 1); g.lineJoin = 'round'; g.lineWidth = 0.7; g.strokeStyle = 'rgba(8,6,8,.75)'; g.strokeText(t, 0.25, 0.2); g.fillStyle = x === 33 ? 'rgba(214,206,190,.6)' : 'rgba(214,164,24,.78)'; g.fillText(t, 0, 0); g.restore(); }
       g.fillStyle = '#1b1b1e'; g.fillRect(x + 6.4, 31.2, 1.2, 0.5);
     });
     g.fillStyle = '#1c1c20'; g.fillRect(0, 0, 64, 3); g.fillRect(0, 16, 64, 3); g.fillStyle = 'rgba(255,240,210,.1)'; g.fillRect(0, 0, 64, 0.3); g.fillRect(0, 16, 64, 0.3);
@@ -165,16 +166,17 @@ PZ.textureCitta = function () {
     [6, 48].forEach(function (x) { sfuma(g, x, 53, 8, 6, '#2c3448', '#0c0f16'); g.fillStyle = '#8f8472'; g.fillRect(x - 0.6, 59, 9.2, 0.6); g.fillStyle = '#17171a'; for (let i = 0.6; i < 8; i += 1.15) g.fillRect(x + i, 53, 0.26, 6); g.fillRect(x, 55.8, 8, 0.26); });
     NV.forEach(function (v) { vetrina(g, v[0], v[1], v[2], v[3], v[4], false); });
     sfuma(g, 0, 36, 64, 3, 'rgba(0,0,0,.65)', 'rgba(0,0,0,0)');
-    for (let x = 0; x < 64; x += 4) { const c = (x / 4) % 2; sfuma(g, x, 32, 4, 3.6, c ? '#b9b0a0' : '#5c1512', c ? '#efe6d4' : '#b8332c'); g.fillStyle = c ? '#efe6d4' : '#b8332c'; g.beginPath(); g.arc(x + 2, 35.5, 2, 0, Math.PI); g.fill(); }
+    g.fillStyle = '#1d1816'; g.fillRect(0, 32, 64, 3.6); g.fillStyle = 'rgba(255,240,210,.08)'; g.fillRect(0, 35.3, 64, 0.3);   // (fase 132) la tenda ora è un oggetto vero (citta.js)
     [0, 16, 48].forEach(function (y) { sfuma(g, 0, y + 14.2, 64, 1.8, 'rgba(0,0,0,0)', 'rgba(0,0,0,.42)'); });
   }, KF * 2);
   const negoziL = canvas(64, 64, function (g) {
     g.fillStyle = '#000'; g.fillRect(0, 0, 64, 64);
     NV.forEach(function (v) { vetrina(g, v[0], v[1], v[2], v[3], v[4], true); });
-    for (let x = 0; x < 64; x += 4) { g.fillStyle = '#000'; g.beginPath(); g.arc(x + 2, 35.5, 2, 0, Math.PI); g.fill(); } g.fillRect(0, 32, 64, 3.6);
+    // le finestrelle delle porte: più tenui delle vetrine
+    g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(22, 5.8, 6, 4.4); g.fillRect(47, 38, 8, 5);
   }, KF * 2);
 
-  // ---------- Insegne e cartelli (atlante 128 x 64) ----------
+  // ---------- Insegne e cartelli (atlante 128 x 128; la metà bassa è della fase 132) ----------
   // Carattere a pixel 3 x 5 (M e N più larghe) per le scritte
   const FONT = {
     A: ['010', '101', '111', '101', '101'], B: ['110', '101', '110', '101', '110'], C: ['011', '100', '100', '100', '011'],
@@ -182,7 +184,7 @@ PZ.textureCitta = function () {
     I: ['111', '010', '010', '010', '111'], L: ['100', '100', '100', '100', '111'], M: ['10001', '11011', '10101', '10001', '10001'],
     N: ['1001', '1101', '1011', '1001', '1001'], O: ['010', '101', '101', '101', '010'], P: ['110', '101', '110', '100', '100'],
     R: ['110', '101', '110', '101', '101'], S: ['011', '100', '010', '001', '110'], T: ['111', '010', '010', '010', '010'],
-    U: ['101', '101', '101', '101', '111'], Z: ['111', '001', '010', '100', '111'], '0': ['111', '101', '101', '101', '111'],
+    U: ['101', '101', '101', '101', '111'], D: ['110', '101', '101', '101', '110'], G: ['011', '100', '101', '101', '011'], V: ['101', '101', '101', '101', '010'], Z: ['111', '001', '010', '100', '111'], '0': ['111', '101', '101', '101', '111'],
     '3': ['111', '001', '011', '001', '111'], ' ': ['0', '0', '0', '0', '0']
   };
   // (fase 130) le scritte nel font OCCHI ADDOSSO URLO; se non è ancora arrivato, con quello a pixel di prima
@@ -200,8 +202,8 @@ PZ.textureCitta = function () {
     return L;
   }
   const R = {};   // regioni dell'atlante in pixel: [x, y, w, h]
-  const atl = canvas(128, 64, function (g) {
-    g.fillStyle = '#000'; g.fillRect(0, 0, 128, 64);
+  const atl = canvas(128, 128, function (g) {
+    g.fillStyle = '#000'; g.fillRect(0, 0, 128, 128);
     function disco(cx, cy, r, col) { g.fillStyle = col; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.fill(); }
     // Zona 30 (cerchio bianco con bordo rosso)
     disco(8, 8, 7.5, '#c8202a'); disco(8, 8, 5.5, '#f4f4f0'); scrivi(g, '30', 5, 6, '#111'); R.zona30 = [0, 0, 16, 16];
@@ -224,9 +226,11 @@ PZ.textureCitta = function () {
     scrivi(g, 'BUS', 106, 6, '#f4f4f0'); R.bus = [96, 0, 32, 16];
     // Insegne dei negozi (64 x 8): scritte a pixel
     const insegne = [['BAR', '#a8322e', '#fff4e0'], ['PIZZERIA', '#20301c', '#ffe6a0'], ['ALIMENTARI', '#1d3f73', '#f4f4f0'],
-      ['TABACCHI', '#16233f', '#f4f4f0'], ['FARMACIA', '#0c3a1a', '#9dffb6'], ['HOTEL', '#3a1c40', '#ffd9f2'], ['PANIFICIO', '#5a3a1c', '#ffe6c0'], ['LAVANDERIA', '#e9e2d4', '#2459b8']];
+      ['TABACCHI', '#16233f', '#f4f4f0'], ['FARMACIA', '#0c3a1a', '#9dffb6'], ['HOTEL', '#3a1c40', '#ffd9f2'], ['PANIFICIO', '#5a3a1c', '#ffe6c0'], ['LAVANDERIA', '#e9e2d4', '#2459b8'],
+      // (fase 132) i negozi dell'universo di Ambra (vetrine.js)
+      ['OROLOGI', '#14100c', '#ffcf2e'], ['PIETRE', '#1a1218', '#ffb21e'], ['CICLI', '#f0c414', '#141210'], ['GIOCATTOLI', '#5a1f3e', '#ffd9a0'], ['SARTORIA', '#121014', '#e8dcc4'], ['DISCHI', '#0e0c10', '#ffd21e']];
     insegne.forEach(function (s, i) {
-      const x = (i % 2) * 64, y = 16 + Math.floor(i / 2) * 8;
+      const x = (i % 2) * 64, y = i < 8 ? 16 + Math.floor(i / 2) * 8 : 64 + Math.floor((i - 8) / 2) * 8;
       g.fillStyle = s[1]; g.fillRect(x, y, 64, 8);
       g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(x, y, 64, 1);
       const w = larghezza(s[0]);
@@ -240,7 +244,7 @@ PZ.textureCitta = function () {
     g.fillStyle = '#f4f4f0'; g.fillRect(64, 48, 32, 8); scrivi(g, 'TAXI', 70, 49, '#111'); R.taxi = [64, 48, 32, 8];
   }, KF * 2);
   // da regione in pixel a coordinate uv [u0, v0, u1, v1] (v cresce verso l'alto)
-  function uv(r) { return [r[0] / 128, 1 - (r[1] + r[3]) / 64, (r[0] + r[2]) / 128, 1 - r[1] / 64]; }
+  function uv(r) { return [r[0] / 128, 1 - (r[1] + r[3]) / 128, (r[0] + r[2]) / 128, 1 - r[1] / 128]; }
 
   // ---------- Aloni: pozza di luce dei lampioni sull'asfalto e bagliore dei fari ----------
   const pozza = tex(canvas(32, 32, function (g) {
