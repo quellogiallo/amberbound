@@ -1,6 +1,6 @@
 // (fase 136) LA REGIA DELLA CORSA: la telecamera e la strada che reagiscono a quello che succede. Non decide niente del
 // gioco: legge velocità, salti, schivate, SWAG, Furia e vicinanza del demone, e risponde con immagine e luce.
-//   - TELECAMERA (leggera): accompagna le corsie, si abbassa in velocità, molleggia quando atterri, trema col demone vicino;
+//   - TELECAMERA (spenta: Genos la preferisce com'era; si riaccende da config.js): accompagna le corsie, si abbassa in velocità, molleggia quando atterri, trema col demone vicino;
 //   - POZZANGHERE: le ruote alzano schizzi e lasciano cerchi nell'acqua (solo dove la pozza c'è davvero);
 //   - LAMPIONI: quello vicino sfarfalla quando sfiori un'auto, o quando il demone ti è addosso;
 //   - SWAG: scintille d'ambra, un'onda sull'asfalto, i lampioni avvampano. FURIA: l'onda corre per tutta la via e la tinge d'oro.
@@ -10,7 +10,7 @@
 PZ.creaRegia = function (o) {
   const S = o.S, citta = o.citta, C = PZ.CONFIG.grafica.regia || { telecamera: 1, ambiente: 1 }, G = PZ.grafica;
   let fermo = false; try { fermo = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
-  const KC = fermo ? 0 : C.telecamera, KA = C.ambiente;
+  const KC = fermo ? 0 : C.telecamera, KA = C.ambiente, KS = fermo ? 0 : KA;            // KS: la scia ai bordi (immagine, non telecamera)
   const cam = { x: 0, y: 0, z: 0, gx: 0, roll: 0, fov: 0 }, post = G.regia;
   let t = 0, lato = 0, molla = 0, vMolla = 0, basso = 0, tremo = 0, spinta = 0, alto = 0, oro = 0, scatto = 0, percorso = 0, daSchizzo = 0, lampeggio = 0, attesaL = 0;
   let fasePrima = 'no', superPrima = false, swagPrima = 0, furiaPrima = 0, ondaLunga = false;
@@ -69,7 +69,7 @@ PZ.creaRegia = function (o) {
     cam.x = k * 0.016 * tremo * T1; cam.y = k * (0.15 * alto + molla - 0.13 * basso - 0.12 * spinta - 0.08 * oro + 0.013 * tremo * T2); cam.z = k * (0.22 * spinta + 0.1 * oro);
     cam.gx = k * lato; cam.roll = k * (-0.05 * lato + 0.0035 * tremo * T2); cam.fov = k * (4.5 * spinta + 3 * oro);
     // --- immagine: scia ai bordi in velocità, colori separati per un attimo quando sfiori ---
-    post.scia = k * (0.014 * basso * basso + 0.055 * spinta + 0.024 * oro); post.aberra = 0.05 * scatto * KC + 0.04 * spinta * KC; post.espo = 1 + 0.05 * oro * KA; post.oro = 0.55 * oro * KA;
+    post.scia = (S.sguardo ? 0 : KS) * (0.014 * basso * basso + 0.055 * spinta + 0.024 * oro); post.aberra = 0.05 * scatto * KS + 0.04 * spinta * KS; post.espo = 1 + 0.05 * oro * KA; post.oro = 0.55 * oro * KA;
     if (!attiva) return;
     // --- acqua ---
     if (KA && terra && S.invul <= 0.01) {
@@ -92,7 +92,7 @@ PZ.creaRegia = function (o) {
   // fuori dalla corsa (cattura, sotterraneo, finale, menu): tutto torna normale piano piano
   function riposo(dt) {
     spinta = verso(spinta, 0, 5, dt); oro = verso(oro, 0, 5, dt); scatto = verso(scatto, 0, 5, dt); basso = verso(basso, 0, 3, dt);
-    post.scia = KC * 0.055 * spinta; post.aberra = 0.05 * scatto * KC; post.espo = 1 + 0.05 * oro * KA; post.oro = 0.55 * oro * KA;
+    post.scia = KS * 0.055 * spinta; post.aberra = 0.05 * scatto * KS; post.espo = 1 + 0.05 * oro * KA; post.oro = 0.55 * oro * KA;
     if (attiva) { U.uOro.value = oro * KA; U.uReaz.value = 1 + KA * (0.25 * oro + 0.6 * spinta); U.uBotto.value.w = Math.max(0, U.uBotto.value.w - dt * 2); U.uGuasto.value.z = 0; lampeggio = 0; }
   }
   function reset() {
