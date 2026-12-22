@@ -29,7 +29,7 @@ PZ.creaParanoia = function (o) {
 
   // ---------- Palazzi che si piegano: una piccola aggiunta ai materiali della città (solo sopra i 2,5 m) ----------
   const U = { uPiega: { value: 0 }, uOnda: { value: 0 }, uTempo: { value: 0 } };
-  ['facciate', 'negozi', 'colori', 'luci', 'insegne', 'aloni'].forEach(function (n) {
+  ['facciate', 'negozi', 'vetrine', 'colori', 'luci', 'insegne', 'aloni'].forEach(function (n) {
     const m = MAT[n]; if (!m) return;
     m.onBeforeCompile = function (sh) {
       sh.uniforms.uPiega = U.uPiega; sh.uniforms.uOnda = U.uOnda; sh.uniforms.uTempo = U.uTempo;

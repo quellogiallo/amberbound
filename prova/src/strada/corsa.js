@@ -1201,7 +1201,7 @@ PZ.creaCorsa = function (opz) {
     scena.updateMatrixWorld(); const au = scena.autoUpdate; scena.autoUpdate = false;
     // (fase 131) un disegno in più per fotogramma, mai due: a turno lo specchietto e il riflesso dell'asfalto
     turno = !turno; const conSpec = spec && specchietto.visibile() >= 0.02;
-    if (conSpec && turno) specchietto.immagine(scena, S.x, inseguimento.stato.dist);    // prima l'immagine dello specchietto
+    if (conSpec && turno) { citta.minuti(false); specchietto.immagine(scena, S.x, inseguimento.stato.dist); citta.minuti(true); }    // prima l'immagine dello specchietto
     // (fase 66) quando il demone è alle tue spalle (sotto la distanza delle manone) la telecamera non lo inquadra: si
     // vedono solo le manone sullo schermo (presenza.js); le sue braccia vere coprirebbero il ragazzo. Lo specchietto
     // (disegnato qui sopra) lo mostra comunque. Quando ti afferra, invece, si vede tutto.

@@ -13,7 +13,10 @@ PZ.Costruttore = function () {
   const q = new THREE.Quaternion(), e = new THREE.Euler(0, 0, 0, 'YXZ'), sc = new THREE.Vector3(), p = new THREE.Vector3();
   const v = new THREE.Vector3(), n = new THREE.Vector3(), c = new THREE.Color();
   const a = new THREE.Vector3(), b = new THREE.Vector3(), d = new THREE.Vector3(), ab = new THREE.Vector3(), ad = new THREE.Vector3();
-  let conBase = false;
+  let conBase = false, tipoU = 0;
+  // (fase 132) C.tipo(n): da qui i pezzi 'colori' portano nelle coordinate uv (che quel materiale non usa) il numero di
+  // ciò di cui sono fatti: 2 vernice, 3 vetro, 4 foglie, 5 fanale acceso. C.tipo() = materiale comune. Vedi luce.js
+  this.tipo = function (n) { tipoU = n || 0; return this; };
 
   function gruppo(k) { return gruppi[k] || (gruppi[k] = { pos: [], nor: [], uv: [], col: [] }); }
 
@@ -37,7 +40,7 @@ PZ.Costruttore = function () {
     for (let i = 0; i < P.count; i++) {
       v.fromBufferAttribute(P, i).applyMatrix4(m4); G.pos.push(v.x, v.y, v.z);
       if (N) { n.fromBufferAttribute(N, i).applyMatrix3(nm).normalize(); G.nor.push(n.x, n.y, n.z); } else G.nor.push(0, 1, 0);
-      if (U) G.uv.push(U.getX(i), U.getY(i)); else G.uv.push(0, 0);
+      if (k === 'colori' || k === 'minuti') G.uv.push(tipoU, 0); else if (U) G.uv.push(U.getX(i), U.getY(i)); else G.uv.push(0, 0);
       G.col.push(c.r, c.g, c.b);
     }
     if (ng !== g) ng.dispose();
@@ -72,6 +75,7 @@ PZ.Costruttore = function () {
     if (conBase) { a.applyMatrix4(mb); b.applyMatrix4(mb); v.applyMatrix4(mb); d.applyMatrix4(mb); }
     ab.subVectors(b, a); ad.subVectors(d, a); n.crossVectors(ab, ad).normalize();
     c.set(colore === undefined ? 0xffffff : colore);
+    if (k === 'colori' || k === 'minuti') uv = [tipoU, 0, tipoU, 0];
     const u0 = uv ? uv[0] : 0, v0 = uv ? uv[1] : 0, u1 = uv ? uv[2] : 0, v1 = uv ? uv[3] : 0;
     const vert = [[a, u0, v0], [b, u1, v0], [v, u1, v1], [a, u0, v0], [v, u1, v1], [d, u0, v1]];
     for (let i = 0; i < 6; i++) {
@@ -95,7 +99,7 @@ PZ.Costruttore = function () {
       g.computeBoundingSphere();
       const m = new THREE.Mesh(g, materiali[k]);
       if (ordine && ordine[k] !== undefined) m.renderOrder = ordine[k];
-      m.matrixAutoUpdate = false;
+      m.matrixAutoUpdate = false; if (k === 'minuti') m.userData.minuti = true;
       gr.add(m);
     });
     return gr;

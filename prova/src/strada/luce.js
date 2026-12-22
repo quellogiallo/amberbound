@@ -11,13 +11,14 @@
 PZ.creaLuceStrada = function (o) {
   const scena = o.scena, citta = o.citta, traffico = o.traffico, MAT = citta.materiali, CL = PZ.CONFIG.grafica.strada;
   const G = PZ.grafica, attiva = G.gl2();
-  if (!attiva) return { prima: function () {}, veste: function () {} };
+  if (!attiva) return { prima: function () {}, dopo: function () {}, veste: function () {} };
   const XT = citta.BORDO + 0.75, V4 = THREE.Vector4, V3 = THREE.Vector3;
   const U = {
     uCamG: { value: new V3() }, uLampZ: { value: 0 }, uLampI: { value: 1 }, uLampCol: { value: new THREE.Color(CL.lampione) },
     uFari: { value: [new V4(), new V4(), new V4(), new V4()] }, uFaroCol: { value: new THREE.Color(CL.faro) },
     uLunaDir: { value: new V3(4, 15.5, -118).normalize() }, uLunaCol: { value: new THREE.Color(CL.luna) },
-    uRifl: { value: null }, uRiflM: { value: new THREE.Matrix4() }, uRiflOn: { value: 0 }, uRumore: { value: rumore() }, uTempoL: { value: 0 }, uBuioL: { value: 0 }
+    uRifl: { value: null }, uRiflM: { value: new THREE.Matrix4() }, uRiflOn: { value: 0 }, uRumore: { value: rumore() }, uTempoL: { value: 0 }, uBuioL: { value: 0 },
+    uOggetti: { value: PZ.textureVetrine ? PZ.textureVetrine(G.telefono() ? 1 : 2) : null }, uVetrI: { value: MAT.negozi.emissive }
   };
 
   // un'immagine di rumore morbido che si ripete senza giunte: R = macchie larghe (pozzanghere), G e B = increspature
@@ -44,7 +45,7 @@ PZ.creaLuceStrada = function (o) {
   const F = function (n) { return n.toFixed(3); }, NR = G.telefono() ? 4 : 6;     // quante letture sfumano il riflesso
   const TESTA = [
     'uniform vec3 uCamG, uLampCol, uFaroCol, uLunaDir, uLunaCol; uniform float uLampZ, uLampI, uRiflOn, uTempoL, uBuioL; uniform vec4 uFari[4];',
-    'uniform sampler2D uRifl, uRumore; uniform mat4 uRiflM; varying vec3 vWG; varying vec3 vLG;',
+    'uniform sampler2D uRifl, uRumore; uniform mat4 uRiflM; varying vec3 vWG; varying vec3 vLG; varying vec2 vUG; uniform sampler2D uOggetti; uniform vec3 uVetrI;',
     'float dzLamp(float z, float s) { return mod(z - uLampZ - (s < 0.0 ? -6.0 : -18.0) + 12.0, 24.0) - 12.0; }',
     // luce dei lampioni e dei fari nel punto p con la faccia rivolta verso n
     'vec3 luceG(vec3 p, vec3 n) { vec3 c = vec3(0.0);',
@@ -61,6 +62,26 @@ PZ.creaLuceStrada = function (o) {
     '  if (abs(r.x) > 0.12) { float k = (' + F(citta.MURO) + ' - p.x * sign(r.x)) / abs(r.x); vec3 q = p + r * k; vec2 g = vec2((q.z - uLampZ) / 2.6, (q.y - 0.9) / 3.1), f = abs(fract(g) - 0.5), id = floor(g);',
     '    float acc = step(0.62, fract(sin(dot(id, vec2(12.99, 78.23)) + sign(r.x) * 3.0) * 4375.5)); if (q.y > 0.3 && q.y < 14.0 && k < 60.0) c += vec3(1.0, 0.72, 0.34) * 0.55 * acc * smoothstep(0.3, 0.22, f.x) * smoothstep(0.38, 0.3, f.y) * (1.0 - uBuioL); }',
     '  return c; }', ''
+  ].join('\n');
+
+  // (fase 132) il vento tra le foglie (solo i pezzi di tipo 4)
+  const VENTO = 'if (uv.x > 3.5 && uv.x < 4.5) { float fo = uTempoL * 1.25 + position.x * 0.8 + position.z * 0.6; float su = clamp((position.y - 2.6) * 0.5, 0.25, 1.4); transformed += su * vec3(0.05 * sin(fo) + 0.022 * sin(fo * 3.1 + position.y * 4.0), 0.018 * sin(fo * 2.3 + position.x * 5.0), 0.04 * cos(fo * 0.8) + 0.02 * sin(fo * 2.7 + position.z * 4.0)); }\n';
+  // (fase 132) DENTRO LA VETRINA. Il raggio dello sguardo entra dal vetro e incontra gli oggetti (vicini al vetro) oppure
+  // una parete della stanza: mentre passi, oggetti e stanza scorrono in modo diverso. Costa come una texture normale.
+  // Il colore del vertice porta il numero della scena (vetrine.js) e un numero a caso.
+  const VETRINA = [
+    'float latoG = sign(vWG.x); vec2 dV = vec2(1.79, 2.65), pV = vUG * dV; vec3 vv = -vG; vec3 dd = vec3(vv.z * latoG, vv.y, max(vv.x * latoG, 0.06)); vec2 aV = dd.xy / dd.z;',
+    'float tx = (aV.x > 0.0 ? dV.x - pV.x : -pV.x) / (abs(aV.x) < 1e-3 ? 1e-3 : aV.x), ty = (aV.y > 0.0 ? dV.y - pV.y : -pV.y) / (abs(aV.y) < 1e-3 ? 1e-3 : aV.y);',
+    'float tV = min(1.15, min(abs(tx), abs(ty))); vec2 qV = pV + aV * tV; float fondo = tV / 1.15;',
+    'float scG = floor(vColor.r * 16.0), caG = vColor.g; vec3 paret = scG == 1.0 || scG == 5.0 ? vec3(0.10, 0.06, 0.09) : scG >= 12.0 ? vec3(0.56, 0.24, 0.12) : scG == 4.0 ? vec3(0.52, 0.40, 0.26) : scG == 8.0 || scG == 10.0 ? vec3(0.50, 0.56, 0.50) : mix(vec3(0.50, 0.30, 0.14), vec3(0.42, 0.33, 0.20), caG);',
+    'vec3 stanza = paret; if (abs(ty) < min(1.15, abs(tx))) stanza = aV.y > 0.0 ? paret * 0.6 : vec3(0.20, 0.11, 0.05); else if (abs(tx) < 1.15) stanza *= 0.7; else stanza *= 0.86 + 0.14 * step(0.5, fract(qV.x * 2.2));',
+    'vec2 lam = vec2(dV.x * 0.5, dV.y + 0.1) - qV; stanza *= 0.22 + 1.25 / (1.0 + 1.1 * dot(lam, lam)) * (1.0 - 0.35 * fondo);',
+    'vec2 uvO = (pV + clamp(aV, -1.7, 1.7) * 0.17) / dV; vec4 og = vec4(0.0); if (uvO.x > 0.0 && uvO.x < 1.0 && uvO.y > 0.0 && uvO.y < 1.0) { vec2 ce = vec2(mod(scG, 4.0), floor(scG / 4.0)); og = texture2D(uOggetti, vec2((ce.x + clamp(uvO.x, 0.01, 0.99)) / 4.0, 1.0 - (ce.y + 1.0 - clamp(uvO.y, 0.01, 0.99)) / 4.0)); }',
+    // l'ombra degli oggetti sul fondo, poi gli oggetti illuminati dall'alto
+    'vec3 oV = og.rgb * (0.55 + 0.6 * smoothstep(0.0, 1.0, uvO.y)); vec3 dentro = mix(stanza, oV, og.a) * 1.15;',
+    'float bo = min(min(vUG.x, 1.0 - vUG.x) * dV.x, min(vUG.y, 1.0 - vUG.y) * dV.y); float telaio = smoothstep(0.045, 0.06, bo);',
+    'vec3 rV = ambienteG(vWG, reflect(vv, vec3(-latoG, 0.0, 0.0)), fogColor); float frV = 0.05 + 0.55 * pow(1.0 - clamp(abs(vv.x), 0.0, 1.0), 4.0);',
+    'gl_FragColor.rgb = mix(vec3(0.02, 0.016, 0.014) + 0.05 * luceG(vWG, nG), dentro * uVetrI * 1.2 + rV * frV * 0.5, telaio);'
   ].join('\n');
 
   // tipo: 'terra' (asfalto), 'segni' (linee), 'lastre' (marciapiede), 'citta' (tutto il costruito e le auto), 'facciata',
@@ -87,7 +108,10 @@ PZ.creaLuceStrada = function (o) {
       if (tipo === 'facciata') S.push('gl_FragColor.rgb *= mix(0.5, 1.0, smoothstep(0.0, 1.5, vWG.y)) * mix(1.0, 0.72, smoothstep(5.0, 17.0, vWG.y));');
       if (tipo === 'citta') S.push('float inStr = step(abs(vWG.x), ' + F(citta.SOSTA) + '); gl_FragColor.rgb *= mix(mix(0.55, 1.0, smoothstep(0.1, 1.2, vWG.y)), mix(0.45, 1.0, smoothstep(0.12, 0.6, vWG.y)), inStr);');
       S.push('gl_FragColor.rgb += diffuseColor.rgb * luceG(vWG, nG);');
-      if (tipo === 'citta') S.push('float nvG = clamp(dot(nG, vG), 0.0, 1.0), fr2 = 0.07 + 0.75 * pow(1.0 - nvG, 4.0) + 0.16 * (1.0 - smoothstep(0.1, 0.22, max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b)))); if (inStr > 0.5 && vWG.y > 0.24) gl_FragColor.rgb += ambienteG(vWG, reflect(-vG, nG), fogColor) * fr2;');
+      if (tipo === 'vetrina') S.push(VETRINA);
+      // di che cosa è fatto il pezzo (C.tipo in unisci.js): 2 vernice lucida, 3 vetro, 4 foglie, 5 fanale acceso
+      if (tipo === 'citta') S.push('float cG = floor(vUG.x + 0.5), verG = cG == 2.0 ? 1.0 : 0.0, vetG = cG == 3.0 ? 1.0 : 0.0; if (cG == 4.0) { gl_FragColor.rgb += diffuseColor.rgb * (0.7 * luceG(vWG, -nG) + uLunaCol * 0.12 * (1.0 - uBuioL)); gl_FragColor.rgb *= 0.72 + 0.5 * smoothstep(-0.6, 0.9, nG.y); } if (cG == 5.0) gl_FragColor.rgb += diffuseColor.rgb * 1.25;');
+      if (tipo === 'citta') S.push('float nvG = clamp(dot(nG, vG), 0.0, 1.0), fr2 = mix(mix(0.015, 0.11, verG), 0.26, vetG) + mix(0.12, 0.8, max(verG, vetG)) * pow(1.0 - nvG, 4.0); if (inStr > 0.5 && vWG.y > 0.24 && cG < 4.0) gl_FragColor.rgb += ambienteG(vWG, reflect(-vG, nG), fogColor) * fr2;');
       if (tipo === 'ostacolo') S.push('gl_FragColor.rgb += diffuseColor.rgb * (0.38 + 0.5 * smoothstep(8.0, 30.0, dG)) * (1.0 - 0.35 * uBuioL);');
       if (tipo === 'figura') S.push('float bo = pow(clamp(1.0 - dot(nG, vG), 0.0, 1.0), 2.2); gl_FragColor.rgb += uLunaCol * bo * (0.2 + 0.75 * max(dot(nG, normalize(vec3(uLunaDir.x, 0.35, uLunaDir.z))), 0.0)) + diffuseColor.rgb * uLampCol * uLampI * bo * 0.25;');
     }
@@ -108,8 +132,8 @@ PZ.creaLuceStrada = function (o) {
       if (prima) prima.call(this, sh, r);
       if (tipo !== 'luce') {
         Object.keys(U).forEach(function (k) { sh.uniforms[k] = U[k]; });
-        sh.vertexShader = 'varying vec3 vWG; varying vec3 vLG;\n' + sh.vertexShader.replace('#include <project_vertex>',
-          '#include <project_vertex>\nvec4 pG = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\n pG = instanceMatrix * pG;\n#endif\nvLG = pG.xyz; vWG = (modelMatrix * pG).xyz;');
+        sh.vertexShader = 'varying vec3 vWG; varying vec3 vLG; varying vec2 vUG;\n' + (tipo === 'citta' ? 'uniform float uTempoL;\n' : '') + sh.vertexShader.replace('#include <project_vertex>',
+          (tipo === 'citta' ? VENTO : '') + '#include <project_vertex>\nvUG = uv; vec4 pG = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\n pG = instanceMatrix * pG;\n#endif\nvLG = pG.xyz; vWG = (modelMatrix * pG).xyz;');
         // luce.js usa fogColor anche dove il materiale non ha nebbia
         sh.fragmentShader = TESTA + '#ifndef USE_FOG\n const vec3 fogColorN = vec3(0.1);\n#define fogColor fogColorN\n#endif\n' + sh.fragmentShader;
         // la dichiarazione di fogColor sta in fog_pars_fragment, prima di main: il codice qui sotto la vede
@@ -120,7 +144,7 @@ PZ.creaLuceStrada = function (o) {
     m.needsUpdate = true;
   }
   function vesteScena() {
-    vesti(MAT.asfalto, 'terra'); vesti(MAT.segni, 'segni'); vesti(MAT.marciapiede, 'lastre'); vesti(MAT.colori, 'citta'); vesti(MAT.facciate, 'facciata'); vesti(MAT.negozi, 'facciata');
+    vesti(MAT.asfalto, 'terra'); vesti(MAT.segni, 'segni'); vesti(MAT.marciapiede, 'lastre'); vesti(MAT.colori, 'citta'); vesti(MAT.facciate, 'facciata'); vesti(MAT.negozi, 'facciata'); if (MAT.vetrine) vesti(MAT.vetrine, 'vetrina');
     vesti(MAT.luci, 'luce', 1.9); vesti(MAT.insegne, 'luce', 1.15);
     citta.cielo.luna.luna.material.color.setRGB(1.28, 1.02, 0.82);      // la luna: ambra piena, abbastanza forte da fare alone
     traffico.auto.forEach(function (a) { a.gruppo.traverse(function (q) { if (q.isMesh && q.material.isMeshBasicMaterial && q.material.vertexColors) vesti(q.material, 'luce', 2.6); }); });
@@ -178,7 +202,9 @@ PZ.creaLuceStrada = function (o) {
     pc.multiplyScalar(2 / pc.dot(qv)); p[2] = pc.x; p[6] = pc.y; p[10] = pc.z + 1; p[14] = pc.w;
     camR.projectionMatrixInverse.copy(camR.projectionMatrix).invert();
     nascosti.forEach(function (m) { m.visible = false; }); const om = []; scena.children.forEach(function (o) { if (o.visible && o.userData.senzaOmbra) { om.push(o); o.visible = false; } });   /* le ombre sono a terra: nel riflesso non si vedono */ const v1 = polvere.visible, v2 = fLamp.visible, v3 = fAuto.visible; polvere.visible = fLamp.visible = fAuto.visible = false;
+    citta.minuti(false);
     renderer.setRenderTarget(rtR); renderer.render(scena, camR); renderer.setRenderTarget(null);
+    citta.minuti(true);
     nascosti.forEach(function (m) { m.visible = true; }); om.forEach(function (o) { o.visible = true; }); polvere.visible = v1; fLamp.visible = v2; fAuto.visible = v3;
   }
 
