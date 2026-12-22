@@ -21,6 +21,7 @@ PZ.creaRagazzo = function (scena) {
   [[4, 4], [5, 4], [4, 5], [5, 5], [3, 3], [2, 2], [6, 3], [7, 2]].forEach(function (p) { gq.fillRect(p[0], p[1], 1, 1); });  // lancette
   const texQuadrante = new THREE.CanvasTexture(cq);
   texQuadrante.magFilter = texQuadrante.minFilter = THREE.NearestFilter;
+  PZ.materia(oro, 'metallo');
   const quadrante = new THREE.MeshPhongMaterial({ map: texQuadrante, emissive: 0x1c2000, specular: 0x000000, flatShading: true });
 
   // ---------- Volto ----------
@@ -211,7 +212,7 @@ PZ.creaRagazzo = function (scena) {
       }
     } }, 0x1e2127);
   // mani: la stessa pelle del volto (un po' più chiara, fuori dall'ombra del cappuccio), nocche più scure
-  const pelle = S.materiale({ colori: [0x5c5862, 0x76717c, 0x837e89, 0x908b96], pieghe: 0, seme: 41,
+  const pelle = S.materiale({ materia: 'pelle', colori: [0x5c5862, 0x76717c, 0x837e89, 0x908b96], pieghe: 0, seme: 41,
     dipingi: function (m, C, L, rnd) {
       for (let j = 0; j < L; j++) for (let i = 0; i < L; i++) if (rnd() < 0.08) m(i, j, C[0], 0.4);
     } }, 0x8c8792);
@@ -449,6 +450,7 @@ PZ.creaRagazzo = function (scena) {
         .replace('#include <dithering_fragment>', '#include <dithering_fragment>\n' +
           'if (uDiss > 0.0 && rDiss < sDiss + 0.13) gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.894, 1.0, 0.102), 0.85);');
     };
+    if (m.userData.materia) PZ.materia(m, m.userData.materia);   // (fase 133)
     return m;
   }
   const colori = new Map([[giallo, C.giallo], [volto, 0x6e6a74],

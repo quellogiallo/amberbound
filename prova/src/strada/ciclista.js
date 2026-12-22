@@ -33,8 +33,30 @@ PZ.creaCiclista = function (scena) {
     bici.punto('manopolaDx', Q.mani.dx).add(bici.direzione(0, 0.045, -0.03, d));
     bici.punto('pedaleSx', Q.piedi.sx).add(bici.direzione(0, 0.077, -0.11, d));
     bici.punto('pedaleDx', Q.piedi.dx).add(bici.direzione(0, 0.077, -0.11, d));
-    Q.punte.sx = Q.punte.dx = B.pendenza;
+    // (fase 133) la caviglia accompagna la pedalata: punta un po' giù quando il piede risale
+    Q.punte.sx = B.pendenza - 0.07 - 0.16 * Math.sin(pedivella); Q.punte.dx = B.pendenza - 0.07 + 0.16 * Math.sin(pedivella);
     return Q;
+  }
+  // (fase 133) IL CORPO HA UN PESO. Solo la posa: posizione, tempi e collisioni restano quelli del gioco.
+  //  - cambio corsia: la testa si gira subito dove va, il busto si piega un attimo dopo la bici e poi torna;
+  //  - atterraggio: gambe e busto si schiacciano e risalgono come una molla; nel salto il corpo si distende
+  const I = { t: -1, x: 0, y: 0, f: 0, l: 0, vy: 0, c: 0, cv: 0, s: 0 };
+  function inerzia(Q, x, y, t, dir) {
+    const dt = t - I.t, v = dt > 0 && dt < 0.12 ? dt : 0;
+    if (!v) { if (dt !== 0) { I.f = I.l = I.vy = I.c = I.cv = 0; } I.t = t; I.x = x; I.y = y; if (dt !== 0) return; }
+    else {
+      const vx = Math.max(-12, Math.min(12, (x - I.x) / v)), vy = (y - I.y) / v;
+      I.f += (vx - I.f) * Math.min(1, v * 16); I.l += (vx - I.l) * Math.min(1, v * 6);
+      if (I.vy < -1 && vy > -0.3) I.cv += Math.min(2.6, -I.vy * 0.45);            // ha toccato terra
+      I.vy = vy; I.t = t; I.x = x; I.y = y;
+      for (let k = 0; k < 2; k++) { I.cv += (-190 * I.c - 17 * I.cv) * v / 2; I.c += I.cv * v / 2; }
+    }
+    const verso = Math.cos(dir) < 0 ? 1 : -1, c = Math.max(-0.04, Math.min(0.12, I.c)), su = I.s = I.s + (Math.max(0, Math.min(1, I.vy * 0.2)) - I.s) * Math.min(1, v * 14);
+    Q.testa.y -= Math.max(-0.42, Math.min(0.42, I.f * 0.05)) * verso;
+    Q.testa.z += Math.max(-0.12, Math.min(0.12, I.f * 0.012)) * verso;
+    Q.busto.z += Math.max(-0.16, Math.min(0.16, (I.l * 1.4 - I.f * 0.8) * 0.028)) * verso;
+    Q.busto.y -= Math.max(-0.12, Math.min(0.12, I.l * 0.014)) * verso;
+    Q.pos.y -= 0.75 * c; Q.busto.x += 2.0 * c - 0.1 * su; Q.testa.x -= 1.3 * c - 0.08 * su;
   }
   function posa(Q) { ragazzo.posa(Q); ragazzo.conferma(); }
   function mostra(v) { bici.gruppo.visible = v; ragazzo.gruppo.visible = v; }
@@ -45,6 +67,7 @@ PZ.creaCiclista = function (scena) {
     o = o || {};
     mettiBici(x, o.y || 0, 0, o.dir === undefined ? AVANTI : o.dir, o.pendenza || 0, inclina, ruote, pedivella);
     inSella(P, pedivella, t, sforzo, o.alzato || 0);
+    inerzia(P, x, o.y || 0, t, B.dir);
     posa(P);
     mostra(visibile);
   }
