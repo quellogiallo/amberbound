@@ -155,7 +155,8 @@ PZ.creaFinale = function (o) {
   const qData = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.12, PI, -0.06));     // la data dritta verso di noi
   const assiY = new V3(0, 1, 0), assiX = new V3(1, 0, 0), qd = new THREE.Quaternion();
 
-  function nero(v) { ui.nero.style.opacity = Math.max(0, Math.min(1, v)).toFixed(3); }
+  // (fase 136) il nero brucia l'immagine dai bordi (src/grafica.js); quello della pagina chiude l'ultimo pezzo
+  function nero(v) { v = Math.max(0, Math.min(1, v)); if (PZ.passaggio.attivo()) { PZ.passaggio.valore(v); v = Math.max(0, (v - 0.8) / 0.2); } ui.nero.style.opacity = v.toFixed(3); }
   function cambia(fase) { F.fase = fase; F.t = 0; }
 
   // ---------- Il ragazzo ----------

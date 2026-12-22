@@ -355,7 +355,7 @@
         }
         barra.style.transform = 'scaleX(1)';
         setTimeout(function () {
-          poi();
+          poi(); PZ.passaggio.verso(0, 1.5, 1);              // (fase 136) la scena si apre con l'orlo di brace
           el.classList.remove('vis');
           setTimeout(function () { el.style.display = 'none'; attiva = false; }, 900);
         }, Math.max(500, 2600 - (performance.now() - t0)));
@@ -377,7 +377,7 @@
         try { corsa = corsa || PZ.creaCorsa({ renderer: renderer, stage: stage }); corsa.avvia(!arcade); }
         catch (e) { errore(e.message + '\n' + (e.stack || '')); return; }
         dopo(test ? 150 : 600, function () {
-          pass.classList.remove('visibile');
+          pass.classList.remove('visibile'); PZ.passaggio.verso(0, 1.7, 1);
           dopo(850, function () { pass.style.display = 'none'; });
         });
       });

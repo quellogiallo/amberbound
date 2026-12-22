@@ -70,6 +70,7 @@ PZ.creaCorsa = function (opz) {
   ombre.segui(ciclista.ragazzo.gruppo);
   traffico.auto.forEach(function (a) { ombre.segui(a.gruppo, { macchia: [a.W / 2 + 0.3, a.L / 2 + 0.35] }); });
   const atmosfera = PZ.creaAtmosfera(scena, citta);
+  let regia = null;                                         // (fase 136) src/strada/regia.js
   let luceStrada = { prima: function () {} };               // (fase 130) nasce in fondo, quando la scena è completa
   const inseguimento = PZ.creaInseguimento(demone);
   const specchietto = PZ.creaSpecchietto(renderer);
@@ -680,7 +681,7 @@ PZ.creaCorsa = function (opz) {
   // ---------- Telecamera: segue il ragazzo; ogni tanto si gira a guardare il demone ----------
   const cg = { pos: new THREE.Vector3(), guarda: new THREE.Vector3() }, vg = new THREE.Vector3(), gg = new THREE.Vector3();
   const NEBBIA = { near: scena.fog.near, far: scena.fog.far };
-  let zoomSguardo = 0;
+  let zoomSguardo = 0; const NIENTE = { x: 0, y: 0, z: 0, gx: 0, roll: 0, fov: 0 };
   function aggiornaCamera(dt) {
     S.camX += (S.x * CAM.segui - S.camX) * (1 - Math.exp(-dt * 4.5));
     // in volo con la salvia la telecamera sale con lui, ma meno di lui: si vede che è in alto, con le auto sotto
@@ -710,13 +711,15 @@ PZ.creaCorsa = function (opz) {
     let sx = 0, sy = 0;
     if (S.scossa > 0) { S.scossa -= dt; sx = (rnd() - 0.5) * S.scossa * 0.6; sy = (rnd() - 0.5) * S.scossa * 0.4; }
     const pc = paranoia.stato.cam;                        // la paranoia: piccole oscillazioni e prospettiva che si storce
-    camera.position.set(cg.pos.x + sx + pc.x, cg.pos.y + sy + pc.y, cg.pos.z);
+    const rc = regia ? regia.cam : NIENTE;
+    camera.position.set(cg.pos.x + sx + pc.x + rc.x, cg.pos.y + sy + pc.y + rc.y, cg.pos.z + rc.z);
+    cg.guarda.x += rc.gx; cg.guarda.y += rc.y * 0.5;
     camera.lookAt(cg.guarda);
     const sbC = sbandamento(dt);
-    if (pc.roll + sbC.roll) camera.rotateZ(pc.roll + sbC.roll);
+    if (pc.roll + sbC.roll + rc.roll) camera.rotateZ(pc.roll + sbC.roll + rc.roll);
     // più va veloce più l'inquadratura si allarga (senso di velocità); guardando indietro stringe un po' sul demone
     const fovBase = CFG.campoVisivo + 10 * Math.max(0, Math.min(1, ((S.velBici || S.vel) - V0) / (27.8 - V0)));
-    const fov = (S.sguardo ? A_mix(fovBase, 44, zoomSguardo) : fovBase) + pc.fov + sbC.fov - 7 * orologio.colpo();   // l'orologio: lo spazio si stringe un attimo
+    const fov = (S.sguardo ? A_mix(fovBase, 44, zoomSguardo) : fovBase) + pc.fov + sbC.fov + rc.fov - 7 * orologio.colpo();   // l'orologio: lo spazio si stringe un attimo
     if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix(); }
   }
   function A_mix(a, b, k) { return a + (b - a) * k; }
@@ -868,6 +871,7 @@ PZ.creaCorsa = function (opz) {
     if (!salvia.protetto()) {
       const auto = traffico.sfiorate(S.x, 0.27, 0.86, CFG_SUONI.anticipoCampanello);
       if (auto > 0 && PZ.audio.campanello) PZ.audio.campanello();
+      if (auto > 0 && regia) regia.sfiorata();
       // (fase 103) lo sbandamento ora parte nel momento della schivata: vedi cambia()
     }                    // il demone l'ha preso: da qui pensa passoMorte
     if (S.invul > 0) S.invul -= dt;
@@ -925,6 +929,7 @@ PZ.creaCorsa = function (opz) {
     const puoScendereT = !salvia.inVolo() && !orologio.attivo() && !S.avvisoProtegge && !(S.furia > 0) && tombino.davanti(S.corsia, S.vel) !== null;
     if (puoScendereT !== !!S.scendi) { S.scendi = puoScendereT; ui.scendi.classList.toggle('vis', puoScendereT); }
 
+    if (regia) regia.aggiorna(dt, { vic: vic, boost: Math.max(kSw, salvia.boost()), avanza: V0 * S.F * dt });      // (fase 136)
     aggiornaCamera(dt);
     if (PZ.audio.vento) PZ.audio.vento(S.vel / 12);
     aggiornaHud(false);
@@ -1114,6 +1119,7 @@ PZ.creaCorsa = function (opz) {
 
   // ---------- Avvio, scena iniziale, riavvio ----------
   function preparaCorsa(dist, x, tieniMusica) {
+    if (regia) regia.reset();
     traffico.reset(0); transenne.reset(); apparizioni.reset(); branco.reset(); ragazze.reset();
     Object.assign(S, { fase: 'corsa', tFase: 0, t: 0, tau: 0, F: 1, p: 0, metri: 0, vel: V0, corsia: 0, x: x || 0, xc: x || 0, vx: 0, xDa: 0, vDa: 0, xA: 0, tc: DUR,
       spinta: 0, tSpinta: 1, urti: { auto: 0, transenna: 0, sagoma: 0, manata: 0 }, errori: 0, invul: 0, recupero: 1, scossa: 0, sbandata: 0, ultimoBordo: -9, inclina: 0, camX: (x || 0) * CAM.segui,
@@ -1194,7 +1200,10 @@ PZ.creaCorsa = function (opz) {
   }
   let turno = false;
   function disegna() {
-    if ((S.fase === 'tombino' && tombino.attivo()) || (S.fase === 'morte' && S.morteSotto)) { tombino.disegna(); return; }    // (fase 80) la camera sotterranea
+    if (regia && S.fase !== 'corsa') regia.riposo(1 / 60);
+    // (fase 136) scendendo nel tombino si vede ancora la strada finché il nero non l'ha bruciata tutta
+    const scendendo = S.fase === 'tombino' && tombino.stato.fase === 'scende' && tombino.stato.t < 0.42 && PZ.passaggio.attivo();
+    if (!scendendo && (S.fase === 'tombino' && tombino.attivo()) || (S.fase === 'morte' && S.morteSotto)) { tombino.disegna(); return; }    // (fase 80) la camera sotterranea
     ombre.aggiorna();                                   // (fase 72) le ombre seguono ragazzo, bici e auto
     const spec = S.fase === 'corsa';
     // le posizioni di tutti gli oggetti si calcolano una volta sola per fotogramma (prima lo faceva ogni disegno)
@@ -1205,7 +1214,7 @@ PZ.creaCorsa = function (opz) {
     // (fase 66) quando il demone è alle tue spalle (sotto la distanza delle manone) la telecamera non lo inquadra: si
     // vedono solo le manone sullo schermo (presenza.js); le sue braccia vere coprirebbero il ragazzo. Lo specchietto
     // (disegnato qui sopra) lo mostra comunque. Quando ti afferra, invece, si vede tutto.
-    const ist = inseguimento.stato, via = spec && demone.visibile && ist.presa <= 0 && ist.respinta <= 0 && ist.dist < CFG.demone.presenza.da;
+    const ist = inseguimento.stato, via = (spec || scendendo) && demone.visibile && ist.presa <= 0 && ist.respinta <= 0 && ist.dist < CFG.demone.presenza.da;
     if (via) { demone.gruppo.visible = false; occhi.spegni(demone); }
     luceStrada.prima(renderer, camera, 0, !turno || S.fase !== 'corsa');   // (fase 130) lampioni, fari, riflessi sull'asfalto (src/strada/luce.js)
     PZ.grafica.disegna(scena, camera, 'strada');
@@ -1350,6 +1359,7 @@ PZ.creaCorsa = function (opz) {
     frammenti: frammenti, raccolta: PZ.raccolta, eventi: eventi, orologio: orologio, salvia: salvia, paranoia: paranoia, mostraConto: mostraConto, sciogli: sciogli, manata: manata, prendiSalvia: prendiSalvia, prendiOrologio: prendiOrologio, tombino: tombino, scendi: scendi };
   luceStrada = PZ.creaLuceStrada({ scena: scena, citta: citta, traffico: traffico });
   corsa.luceStrada = luceStrada;
+  regia = corsa.regia = PZ.creaRegia({ scena: scena, citta: citta, S: S, luce: luceStrada });
   window.__strada = corsa;   // utile per le prove automatiche
   return corsa;
 };
