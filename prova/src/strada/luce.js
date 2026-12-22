@@ -41,7 +41,7 @@ PZ.creaLuceStrada = function (o) {
     return t;
   }
 
-  const F = function (n) { return n.toFixed(3); };
+  const F = function (n) { return n.toFixed(3); }, NR = G.telefono() ? 4 : 6;     // quante letture sfumano il riflesso
   const TESTA = [
     'uniform vec3 uCamG, uLampCol, uFaroCol, uLunaDir, uLunaCol; uniform float uLampZ, uLampI, uRiflOn, uTempoL, uBuioL; uniform vec4 uFari[4];',
     'uniform sampler2D uRifl, uRumore; uniform mat4 uRiflM; varying vec3 vWG; varying vec3 vLG;',
@@ -80,7 +80,7 @@ PZ.creaLuceStrada = function (o) {
       S.push('gl_FragColor.rgb += diffuseColor.rgb * ' + (tipo === 'segni' ? '0.42' : '1.0') + ' * luceG(vWG, nG) * mix(1.0, 0.45, pozza);');
       S.push('float asc = 1.0 - max(vG.y, 0.0); asc = clamp(asc, 0.0, 1.0); float fre = 0.08 + 0.92 * asc * asc * asc; vec3 spG;');
       S.push('if (uRiflOn > 0.5) { vec4 q = uRiflM * vec4(vWG, 1.0); vec2 uvR = q.xy / q.w; float asciutto = 1.0 - pozza; vec2 inc = (r2.gb - 0.5) * mix(0.012, 0.05, asciutto) * min(1.0, 9.0 / dG);');
-      S.push('  spG = vec3(0.0); float str = mix(0.006, 0.075, asciutto) * min(1.0, 11.0 / dG), lod = mix(0.4, 3.0, asciutto); for (int i = 0; i < 6; i++) { float k = (float(i) - 1.5) / 4.5; spG += texture2DLodEXT(uRifl, clamp(uvR + inc + vec2(0.0, k * str), 0.002, 0.998), lod).rgb; } spG /= 6.0; }');
+      S.push('  spG = vec3(0.0); float str = mix(0.006, 0.075, asciutto) * min(1.0, 11.0 / dG), lod = mix(0.4, 3.0, asciutto); for (int i = 0; i < ' + NR + '; i++) { float k = (float(i) - ' + F(NR / 4) + ') / ' + F(NR * 0.75) + '; spG += texture2DLodEXT(uRifl, clamp(uvR + inc + vec2(0.0, k * str), 0.002, 0.998), lod).rgb; } spG /= ' + F(NR) + '; }');
       S.push('else spG = ambienteG(vWG, reflect(-vG, normalize(vec3((r2.g - 0.5) * 0.12, 1.0, (r2.b - 0.5) * 0.12))), fogColor);');
       S.push('gl_FragColor.rgb += spG * fre * mix(' + F(0.8 * um) + ', ' + F(1.15 * Math.min(1, um + 0.2)) + ', pozza);');
     } else {
@@ -157,7 +157,7 @@ PZ.creaLuceStrada = function (o) {
   let rtR = null, scalaR = 0;
   const camR = new THREE.PerspectiveCamera(), piano = new THREE.Plane(), pc = new V4(), qv = new V4();
   function preparaRiflesso(L) {
-    if (rtR) { rtR.dispose(); rtR = null; } scalaR = L.riflessi; U.uRifl.value = null; if (!scalaR) return;
+    pronto = false; if (rtR) { rtR.dispose(); rtR = null; } scalaR = L.riflessi; U.uRifl.value = null; if (!scalaR) return;
     rtR = new THREE.WebGLRenderTarget(Math.round(G.dim.w * scalaR), Math.round(G.dim.h * scalaR), { minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: true, stencilBuffer: false, type: G.hdr() ? THREE.HalfFloatType : THREE.UnsignedByteType });
     U.uRifl.value = rtR.texture;
   }
@@ -166,7 +166,7 @@ PZ.creaLuceStrada = function (o) {
     // la telecamera "sotto terra", specchiata rispetto all'asfalto; tutto ciò che è a filo terra viene tagliato via
     camera.updateMatrixWorld();
     const e = camera.matrixWorld.elements;
-    camR.fov = camera.fov; camR.aspect = camera.aspect; camR.near = camera.near; camR.far = 120; camR.updateProjectionMatrix();
+    camR.fov = camera.fov; camR.aspect = camera.aspect; camR.near = camera.near; camR.far = 80; camR.updateProjectionMatrix();
     const pos = new V3(e[12], -e[13], e[14]), av = new V3(-e[8], e[9], -e[10]), su = new V3(e[4], -e[5], e[6]);
     camR.position.copy(pos); camR.up.copy(su).negate(); camR.lookAt(pos.clone().add(av)); camR.updateMatrixWorld(); camR.matrixWorldInverse.copy(camR.matrixWorld).invert();
     // su.negate(): l'immagine resta dritta per la telecamera; la matrice qui sotto la rimette al suo posto
@@ -177,14 +177,15 @@ PZ.creaLuceStrada = function (o) {
     qv.set((Math.sign(pc.x) + p[8]) / p[0], (Math.sign(pc.y) + p[9]) / p[5], -1, (1 + p[10]) / p[14]);
     pc.multiplyScalar(2 / pc.dot(qv)); p[2] = pc.x; p[6] = pc.y; p[10] = pc.z + 1; p[14] = pc.w;
     camR.projectionMatrixInverse.copy(camR.projectionMatrix).invert();
-    nascosti.forEach(function (m) { m.visible = false; }); const v1 = polvere.visible, v2 = fLamp.visible, v3 = fAuto.visible; polvere.visible = fLamp.visible = fAuto.visible = false;
+    nascosti.forEach(function (m) { m.visible = false; }); const om = []; scena.children.forEach(function (o) { if (o.visible && o.userData.senzaOmbra) { om.push(o); o.visible = false; } });   /* le ombre sono a terra: nel riflesso non si vedono */ const v1 = polvere.visible, v2 = fLamp.visible, v3 = fAuto.visible; polvere.visible = fLamp.visible = fAuto.visible = false;
     renderer.setRenderTarget(rtR); renderer.render(scena, camR); renderer.setRenderTarget(null);
-    nascosti.forEach(function (m) { m.visible = true; }); polvere.visible = v1; fLamp.visible = v2; fAuto.visible = v3;
+    nascosti.forEach(function (m) { m.visible = true; }); om.forEach(function (o) { o.visible = true; }); polvere.visible = v1; fLamp.visible = v2; fAuto.visible = v3;
   }
 
   // ---------- Ogni fotogramma, prima del disegno ----------
-  let zPrima = 0; const vicine = [];
-  function prima(renderer, camera, dt) {
+  let zPrima = 0, scorso = 0, pronto = false; const vicine = [], mRifl = new THREE.Matrix4(), mSp = new THREE.Matrix4();
+  // rifai: false = si tiene il riflesso del fotogramma prima, spostato di quanto è scorsa la strada
+  function prima(renderer, camera, dt, rifai) {
     const z0 = citta.attivi[0].position.z, dz = z0 - zPrima; zPrima = z0;
     if (dz > 0 && dz < 5) polvere.material.uniforms.corsa.value = (polvere.material.uniforms.corsa.value + dz) % 48;
     U.uTempoL.value += dt || 1 / 60; polvere.material.uniforms.alt.value = G.dim.h;
@@ -200,7 +201,9 @@ PZ.creaLuceStrada = function (o) {
     fLamp.geometry.instanceCount = n; dl.needsUpdate = true;
     n = 0; const da = fAuto.geometry.attributes.dove; vicine.forEach(function (a) { if (n < 8 && a.z < -2) da.setXYZW(n++, a.x, 0, a.z + a.L / 2, a.fari.material.opacity); }); fAuto.geometry.instanceCount = n; da.needsUpdate = true;
     U.uRiflOn.value = 0;
-    if (rtR) { try { riflesso(renderer, camera); U.uRiflOn.value = 1; } catch (e) { console.warn('[riflessi]', e); renderer.setRenderTarget(null); rtR = null; nascosti.forEach(function (m) { m.visible = true; }); } }
+    if (dz > 0 && dz < 5) scorso += dz; else if (dz !== 0) pronto = false;
+    if (rtR && pronto && rifai === false) { U.uRiflM.value.copy(mRifl).multiply(mSp.makeTranslation(0, 0, -scorso)); U.uRiflOn.value = 1; }
+    else if (rtR) { try { riflesso(renderer, camera); mRifl.copy(U.uRiflM.value); scorso = 0; pronto = true; U.uRiflOn.value = 1; } catch (e) { console.warn('[riflessi]', e); renderer.setRenderTarget(null); rtR = null; nascosti.forEach(function (m) { m.visible = true; }); } }
   }
   function dopo() { U.uRiflOn.value = 0; }
 
