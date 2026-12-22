@@ -13,6 +13,20 @@ PZ.bordoM = { value: new THREE.Color(0.2, 0.15, 0.08) };
 PZ.tempoM = { value: 0 };
 // pelle increspata: la stessa formula qui e in luce.js (q = punto nel pezzo del corpo, in metri)
 PZ.GLSL_PELLE = 'vec3 increspa(vec3 q) { return vec3(sin(q.y * 34.0 + 1.3 * sin(q.x * 41.0 + q.z * 29.0)), sin(q.x * 45.0 + 1.3 * sin(q.z * 37.0 + q.y * 19.0)), sin(q.z * 39.0 + 1.3 * sin(q.y * 27.0 + q.x * 33.0))); }\n';
+// (fase 134) i muri e i mobili della cameretta: angoli, basi dei mobili e pieghe più scuri, dove la luce arriva meno
+PZ.angoli = function (m) {
+  if (!m || !PZ.grafica || !PZ.grafica.gl2()) return m;
+  m.onBeforeCompile = function (sh) {
+    sh.vertexShader = 'varying vec3 vWA;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvWA = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    sh.fragmentShader = 'varying vec3 vWA;\n' + sh.fragmentShader.replace('#include <fog_fragment>', [
+      'vec3 nA = normalize(cross(dFdx(vWA), dFdy(vWA)) + vec3(1e-9)); vec3 fA = 1.0 - abs(nA);',
+      'float aA = 1.0; aA *= mix(1.0, mix(0.5, 1.0, smoothstep(0.0, 0.5, max(vWA.y, 0.0))), fA.y); aA *= mix(1.0, mix(0.55, 1.0, smoothstep(0.0, 0.55, 2.5 - abs(vWA.x))), fA.x); aA *= mix(1.0, mix(0.55, 1.0, smoothstep(0.0, 0.55, vWA.z + 2.5)), fA.z); aA *= mix(1.0, mix(0.6, 1.0, smoothstep(0.0, 0.5, abs(2.6 - vWA.y))), fA.y * step(abs(2.5 - abs(vWA.x)) * step(0.02, vWA.z + 2.5), 0.02));',
+      'gl_FragColor.rgb *= aA;'].join('\n') + '\n#include <fog_fragment>');
+  };
+  m.customProgramCacheKey = function () { return 'angoli'; };
+  m.extensions = Object.assign({}, m.extensions, { derivatives: true });
+  return m;
+};
 PZ.materia = function (m, tipo) {
   if (!m || !tipo || !PZ.grafica || !PZ.grafica.gl2()) return m;
   const prima = m.onBeforeCompile, chiave = m.customProgramCacheKey ? m.customProgramCacheKey() : '';
@@ -21,7 +35,7 @@ PZ.materia = function (m, tipo) {
   const S = ['vec3 nM = cross(dFdx(vWM), dFdy(vWM)); float lM = dot(nM, nM); nM = lM > 1e-24 ? nM * inversesqrt(lM) : vec3(0.0, 1.0, 0.0); vec3 vM = normalize(uCamM - vWM); if (dot(nM, vM) < 0.0) nM = -nM; float boM = 1.0 - clamp(dot(nM, vM), 0.0, 1.0), suM = 0.35 + 0.65 * clamp(nM.y * 0.7 + 0.4, 0.0, 1.0);'];
   if (tipo === 'stoffa') {
     // maglia: righe a V sfalsate, che svaniscono con la distanza (da lontano sarebbero solo sfarfallio)
-    S.push('#ifdef USE_MAP\n float vicM = 1.0 - smoothstep(1.4, 3.6, distance(uCamM, vWM)); if (vicM > 0.0) { vec2 kM = vUv * vec2(64.0, 52.0); float rM = abs(fract(kM.x) - 0.5) * 2.0; float mM = 0.5 + 0.5 * sin((kM.y + rM * 0.55) * 6.2832); gl_FragColor.rgb *= 1.0 + vicM * (0.34 * mM * (1.0 - 0.5 * rM) - 0.17); }\n#endif');
+    S.push('#ifdef USE_MAP\n float vicM = 1.0 - smoothstep(1.4, 3.6, distance(uCamM, vWM)); if (vicM > 0.0) { vec2 kM = vUv * vec2(104.0, 84.0); float rM = abs(fract(kM.x) - 0.5) * 2.0; float mM = 0.5 + 0.5 * sin((kM.y + rM * 0.55) * 6.2832); gl_FragColor.rgb *= 1.0 + vicM * (0.34 * mM * (1.0 - 0.5 * rM) - 0.17); }\n#endif');
     S.push('gl_FragColor.rgb += uBordoM * suM * (0.95 * pow(boM, 4.5) + 0.03 * boM);');
   } else if (tipo === 'pelle') S.push('gl_FragColor.rgb += uBordoM * suM * 0.4 * pow(boM, 3.0);');
   else if (tipo === 'demone') {

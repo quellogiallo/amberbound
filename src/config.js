@@ -27,7 +27,7 @@ PZ.CONFIG = {
       strada: { bordo: [0.36, 0.2, 0.08], soglia: 0.86, bagliore: 0.6, vignetta: 0.42, grana: 0.022, aberra: 0.02, contrasto: 0.3, satura: 1.08, ombre: [0.018, 0.004, 0.034], luci: [1.05, 1, 0.9] },
       sotto: { bordo: [0.16, 0.13, 0.07], soglia: 0.7, bagliore: 0.7, vignetta: 0.35, grana: 0.024, aberra: 0.012, contrasto: 0.12, satura: 1.04, ombre: [0.014, 0.006, 0.02], luci: [1.04, 1, 0.92] },
       menu: { bordo: [0.42, 0.24, 0.1], soglia: 0.8, bagliore: 0.7, vignetta: 0.3, grana: 0.02, aberra: 0.01, contrasto: 0.16, satura: 1.05, ombre: [0.016, 0.004, 0.026], luci: [1.04, 1, 0.92] },
-      cameretta: { bordo: [0.2, 0.12, 0.12], espo: 0.8, soglia: 1.0, bagliore: 0.22, vignetta: 0.26, grana: 0.018, aberra: 0, contrasto: 0.1, satura: 1.02, ombre: [0.008, 0.002, 0.014], luci: [1.02, 1, 0.96] },
+      cameretta: { bordo: [0.26, 0.15, 0.1], espo: 1.0, soglia: 0.85, bagliore: 0.4, vignetta: 0.26, grana: 0.018, aberra: 0, contrasto: 0.1, satura: 1.02, ombre: [0.008, 0.002, 0.014], luci: [1.02, 1, 0.96] },
       scogliera: { bordo: [0.2, 0.22, 0.16], soglia: 0.72, bagliore: 0.75, vignetta: 0.32, grana: 0.022, aberra: 0.01, contrasto: 0.16, satura: 1.05, ombre: [0.006, 0.004, 0.02], luci: [1.05, 1, 0.9] }
     },
     // luce della strada: colori di lampioni, fari e luna; quanto sono forti; quanto si vedono i fasci nella foschia
