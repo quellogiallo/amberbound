@@ -35,18 +35,19 @@ PZ.creaTombino = function (o) {
   // la grata: ghisa scura con un anello, fessure a griglia e al centro una lancetta in rilievo (la luce passa dalle fessure)
   const FESSURE = [];
   for (let y = 14; y <= 48; y += 6) for (let x = 14; x <= 48; x += 6) { const d = Math.hypot(x - 32, y - 32); if (d < 19 && d > 6) FESSURE.push([x, y]); }
-  const texGrata = tex(canvas(64, 64, function (g) {
+  const fine = function (c) { const t = tex(c); t.magFilter = THREE.LinearFilter; if (PZ.natura.gl2()) { t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4; } else t.minFilter = THREE.LinearFilter; return t; };   // (fase 135) stesso disegno, 4 volte più fine
+  const texGrata = fine(canvas(256, 256, function (g) { g.scale(4, 4);
     g.fillStyle = '#121110'; g.fillRect(0, 0, 64, 64);
     g.fillStyle = '#25221e'; g.beginPath(); g.arc(32, 32, 31, 0, 7); g.fill();
     g.fillStyle = '#1a1816'; g.beginPath(); g.arc(32, 32, 26, 0, 7); g.fill();
     g.fillStyle = '#2e2a24'; g.beginPath(); g.arc(32, 32, 23, 0, 7); g.fill();
     const r = PZ.ps1.casuale(5);
-    for (let i = 0; i < 160; i++) { g.fillStyle = r() < 0.5 ? '#3a342a' : '#141210'; g.fillRect(Math.floor(8 + r() * 48), Math.floor(8 + r() * 48), 1, 1); }
+    for (let i = 0; i < 160; i++) { g.fillStyle = r() < 0.5 ? '#3a342a' : '#141210'; g.fillRect(8 + r() * 48, 8 + r() * 48, 0.6, 0.5); }
     g.fillStyle = '#4a2a10'; FESSURE.forEach(function (f) { g.fillRect(f[0] - 2, f[1] - 1, 4, 2); });
     g.fillStyle = '#3d3830'; g.beginPath(); g.arc(32, 32, 5, 0, 7); g.fill();            // il mozzo, con la lancetta
     g.strokeStyle = '#4f483c'; g.lineWidth = 2; g.beginPath(); g.moveTo(32, 32); g.lineTo(32, 22); g.moveTo(32, 32); g.lineTo(38, 35); g.stroke();
   }));
-  const texLuceGrata = tex(canvas(64, 64, function (g) {
+  const texLuceGrata = fine(canvas(256, 256, function (g) { g.scale(4, 4);
     g.fillStyle = '#000'; g.fillRect(0, 0, 64, 64);
     g.fillStyle = '#fff'; FESSURE.forEach(function (f) { g.fillRect(f[0] - 2, f[1] - 1, 4, 2); });
     g.fillStyle = '#5a5a5a'; g.fillRect(0, 0, 0, 0);
@@ -56,8 +57,8 @@ PZ.creaTombino = function (o) {
   texColonna.magFilter = texColonna.minFilter = THREE.LinearFilter;
   const strada = new THREE.Group(); strada.visible = false; scena.add(strada);
   const matGrata = PZ.ps1.aggancia(new THREE.MeshLambertMaterial({ map: texGrata, emissive: 0xffb02a, emissiveMap: texLuceGrata, emissiveIntensity: 1 }));
-  const grata = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.64, 0.05, 16), matGrata); grata.position.y = 0.025; strada.add(grata);
-  const colletto = new THREE.Mesh(new THREE.RingGeometry(0.62, 0.8, 16).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: 0x0f0e0d })); colletto.position.y = 0.012; strada.add(colletto);
+  const grata = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.64, 0.05, 36), matGrata); grata.position.y = 0.025; strada.add(grata);
+  const colletto = new THREE.Mesh(new THREE.RingGeometry(0.62, 0.8, 36).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: 0x0f0e0d })); colletto.position.y = 0.012; strada.add(colletto);
   const colonna = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.52, 6, 12, 1, true), new THREE.MeshBasicMaterial({ color: 0xffb436, map: texColonna, transparent: true, opacity: 0.2, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));
   colonna.position.y = 3.02;   // (visibilità) alta e senza foschia: si nota da lontano strada.add(colonna);
   const aloneTerra = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 4.2).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: PZ.ps1.alone(255, 176, 50, 6), transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
@@ -150,42 +151,24 @@ PZ.creaTombino = function (o) {
   const cam = new THREE.PerspectiveCamera(52, PZ.CONFIG.schermo.larghezzaInterna / PZ.CONFIG.schermo.altezzaInterna, 0.1, 40);
   // la camera è stretta e profonda (si gioca in verticale): muri laterali a ±MX, muro nord a -MURO, il lato sud è aperto
   const MX = 2.2, MURO = 3.4, LIM = 3.1, ALTO = 2.8, XV = MX - 0.14;
+  const nitida = fine;
   function mat(m) { return PZ.ps1.aggancia(m); }
-  // muri: piastrelle di cemento verdastre, sporche, con colature scure dall'alto
-  const texMuro = tex(canvas(64, 64, function (g) {
-    const r = PZ.ps1.casuale(33), col = ['#2a2d25', '#262922', '#30322a', '#22251f', '#2d2f26'];
-    for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) { g.fillStyle = col[Math.floor(Math.pow(r(), 1.5) * col.length)]; g.fillRect(x, y, 1, 1); }
-    g.fillStyle = '#16180f'; for (let i = 0; i < 64; i += 16) { g.fillRect(0, i, 64, 1); g.fillRect(i + ((i / 16) % 2 ? 8 : 0), 0, 1, 64); }
-    for (let i = 0; i < 9; i++) { const x = Math.floor(r() * 64), l = 10 + Math.floor(r() * 40); g.fillStyle = 'rgba(10,8,4,0.55)'; g.fillRect(x, 0, 1 + Math.floor(r() * 2), l); }
-    for (let i = 0; i < 30; i++) { g.fillStyle = r() < 0.5 ? 'rgba(60,40,20,0.5)' : 'rgba(8,10,6,0.6)'; g.fillRect(Math.floor(r() * 64), Math.floor(r() * 64), 2, 1); }
-  }));
-  texMuro.wrapS = texMuro.wrapT = THREE.RepeatWrapping;
-  const texPav = tex(canvas(32, 32, function (g) {
-    const r = PZ.ps1.casuale(34), col = ['#1c1b16', '#22201a', '#17160f', '#29261d'];
-    for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) { g.fillStyle = col[Math.floor(Math.pow(r(), 1.4) * col.length)]; g.fillRect(x, y, 1, 1); }
-    g.fillStyle = '#100f0b'; g.fillRect(0, 0, 32, 1); g.fillRect(0, 0, 1, 32);
-  }));
-  texPav.wrapS = texPav.wrapT = THREE.RepeatWrapping; texPav.repeat.set(3, 4.5);
-  const pav = new THREE.Mesh(new THREE.PlaneGeometry(2 * MX, 2 * MURO).rotateX(-Math.PI / 2), mat(new THREE.MeshLambertMaterial({ map: texPav }))); sc.add(pav);
+  // (fase 135) cemento umido, pozze che riflettono e ombre dalla lampadina: src/strada/umido.js
+  const UM = PZ.creaUmido({ MX: MX, MURO: MURO, ALTO: ALTO, lampada: new V3(0.2, 2.4, -0.2), scatole: [[1.4, 2.1, 2.35, 2.95, 0.6], [1.6, 2.1, 1.6, 2.1, 0.45], [-0.475, 0.475, -3.28, -2.73, 0.66]] });
+  const pav = new THREE.Mesh(new THREE.PlaneGeometry(2 * MX, 2 * MURO).rotateX(-Math.PI / 2), UM.pavimento()); sc.add(pav);
   function muro(w, x, z, ry) {
-    const t = texMuro.clone(); t.needsUpdate = true; t.repeat.set(w / 1.5, ALTO / 1.5);
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, ALTO), mat(new THREE.MeshLambertMaterial({ map: t })));
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, ALTO), UM.muro(w / 1.5, ALTO / 1.5));
     m.position.set(x, ALTO / 2, z); m.rotation.y = ry; sc.add(m); return m;
   }
   muro(2 * MX, 0, -MURO, 0); muro(2 * MURO, -MX, 0, Math.PI / 2); muro(2 * MURO, MX, 0, -Math.PI / 2);
-  // pozzanghere che riflettono un poco
-  const matPozza = mat(new THREE.MeshLambertMaterial({ color: 0x050605, emissive: 0x0c0a05, transparent: true, opacity: 0.8 }));
-  [[0.5, 1.1, 0.6], [-1.1, -1.5, 0.42], [1.3, 0.2, 0.35], [-0.3, -0.4, 0.3]].forEach(function (p) {
-    const m = new THREE.Mesh(new THREE.CircleGeometry(p[2], 9).rotateX(-Math.PI / 2), matPozza); m.position.set(p[0], 0.008, p[1]); m.scale.z = 0.7; sc.add(m);
-  });
   // la grata di scolo, casse, cavi
-  const ferro = mat(new THREE.MeshLambertMaterial({ color: 0x2b2722 }));
-  const ruggine = PZ.ps1.texture([0x3a1d10, 0x4a2714, 0x5a3218, 0x2a140a, 0x6a3c1c], 16, 1, 1, 41);
-  const matTubo = function () { return mat(new THREE.MeshLambertMaterial({ map: ruggine, color: 0xb0a090, emissive: 0x000000 })); };
-  const scolo = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.7).rotateX(-Math.PI / 2), mat(new THREE.MeshLambertMaterial({ map: texGrata }))); scolo.position.set(0.9, 0.01, 0.2); sc.add(scolo);
+  const ferro = UM.ferro({ color: 0x8a8078 });
+  const matTubo = function () { return UM.ferro({ color: 0xd8c4b0, emissive: 0x000000 }, 2, 3); };
+  const scolo = new THREE.Mesh(new THREE.CircleGeometry(0.36, 32).rotateX(-Math.PI / 2), mat(new THREE.MeshLambertMaterial({ map: texGrata }))); scolo.position.set(0.9, 0.01, 0.2); sc.add(scolo);
   const colliders = [];
   function cassa(x, z, w, h, d, ry) {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(new THREE.MeshLambertMaterial({ map: PZ.ps1.texture([0x3a2c1c, 0x2e2216, 0x463424, 0x241a10], 16, 1, 1, 51 + colliders.length) })));
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), UM.legno());
+    [-1, 1].forEach(function (a) { [-1, 1].forEach(function (b) { const q = new THREE.Mesh(new THREE.BoxGeometry(0.07, h + 0.015, 0.07), UM.legno(0.3, 1)); q.position.set(a * (w / 2 - 0.022), 0, b * (d / 2 - 0.022)); m.add(q); }); });   // gli angoli della cassa
     m.position.set(x, h / 2, z); m.rotation.y = ry || 0; sc.add(m);
     colliders.push({ x0: x - w / 2 - 0.05, x1: x + w / 2 + 0.05, z0: z - d / 2 - 0.05, z1: z + d / 2 + 0.05 });
   }
@@ -197,14 +180,8 @@ PZ.creaTombino = function (o) {
   // coperchio si alza, esce la luce d'ambra e i frammenti volano verso il ragazzo. ----------
   const ZP = -MURO + 0.03;                                  // il muro nord (le spie e le tubature ci stanno sopra)
   const FW = 0.95, FD = 0.55, FH = 0.5, FZ = -MURO + 0.12 + FD / 2;
-  const texLegno = tex(canvas(32, 32, function (g) {
-    const r = PZ.ps1.casuale(12), col = ['#3a2416', '#45291a', '#2e1c10', '#52321e'];
-    for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) { g.fillStyle = col[Math.floor(Math.pow(r(), 1.3) * col.length)]; g.fillRect(x, y, 1, 1); }
-    g.fillStyle = '#1a0f08'; for (let y = 0; y < 32; y += 8) g.fillRect(0, y, 32, 1);          // le assi
-    for (let i = 0; i < 18; i++) { g.fillStyle = 'rgba(20,10,4,0.6)'; g.fillRect(Math.floor(r() * 32), Math.floor(r() * 32), 3 + Math.floor(r() * 5), 1); }
-  }));
-  const matLegno = mat(new THREE.MeshLambertMaterial({ map: texLegno }));
-  const matFerroR = mat(new THREE.MeshLambertMaterial({ map: ruggine, color: 0x9a8a80 }));
+  const matLegno = UM.legno();
+  const matFerroR = UM.ferro({ color: 0xc4b4a4 });
   const forziere = new THREE.Group(); forziere.position.set(0, 0, FZ); sc.add(forziere);
   const corpoF = new THREE.Mesh(new THREE.BoxGeometry(FW, FH, FD), matLegno); corpoF.position.y = FH / 2; forziere.add(corpoF);
   // l'interno: un fondo d'ambra che si vede solo a coperchio aperto
@@ -216,7 +193,7 @@ PZ.creaTombino = function (o) {
   const piedeF = new THREE.Mesh(new THREE.BoxGeometry(FW + 0.04, 0.05, FD + 0.04), matFerroR); piedeF.position.y = 0.025; forziere.add(piedeF);
   // il coperchio bombato, incernierato dietro
   const coperchio = new THREE.Group(); coperchio.position.set(0, FH, -FD / 2); forziere.add(coperchio);
-  const geoCop = new THREE.CylinderGeometry(FD / 2, FD / 2, FW, 10, 1, false, 0, Math.PI).rotateZ(Math.PI / 2);
+  const geoCop = new THREE.CylinderGeometry(FD / 2, FD / 2, FW, 24, 1, false, 0, Math.PI).rotateZ(Math.PI / 2);
   const cop = new THREE.Mesh(geoCop, matLegno); cop.scale.set(1, 0.55, 1); cop.position.set(0, 0, FD / 2); coperchio.add(cop);
   [-FW / 2 + 0.1, FW / 2 - 0.1].forEach(function (x) {
     const f = new THREE.Mesh(geoCop, matFerroR); f.scale.set(0.075 / FW, 0.58, 1.04); f.position.set(x, 0, FD / 2); coperchio.add(f);
@@ -225,7 +202,7 @@ PZ.creaTombino = function (o) {
   const lucchetto = new THREE.Group(); forziere.add(lucchetto);
   const LY = FH - 0.06, LZ = FD / 2 + 0.03;
   const corpoL = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.1, 0.04), matFerroR); lucchetto.add(corpoL);
-  const archetto = new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.012, 4, 8, Math.PI), ferro); archetto.position.y = 0.05; lucchetto.add(archetto);
+  const archetto = new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.012, 8, 16, Math.PI), ferro); archetto.position.y = 0.05; lucchetto.add(archetto);
   function chiudiForziere() { coperchio.rotation.x = 0; lucchetto.position.set(0, LY, LZ); lucchetto.rotation.set(0, 0, 0); lucchetto.visible = true; internoF.visible = false; }
   chiudiForziere();
   colliders.push({ x0: -FW / 2 - 0.05, x1: FW / 2 + 0.05, z0: -MURO, z1: FZ + FD / 2 + 0.05 });   // non lo attraversi
@@ -244,8 +221,8 @@ PZ.creaTombino = function (o) {
   // le quattro spie: valvola sinistra, principale, valvola nord, valvola destra
   const LX = [-0.45, -0.15, 0.15, 0.45];
   const spie = LX.map(function (x) {
-    const b = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.06, 8).rotateX(Math.PI / 2), ferro); b.position.set(x, 2.3, ZP + 0.06); sc.add(b);
-    const v = new THREE.Mesh(new THREE.CircleGeometry(0.055, 8), new THREE.MeshBasicMaterial({ color: 0x1a0c04 })); v.position.set(x, 2.3, ZP + 0.095); sc.add(v);
+    const b = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.085, 0.06, 20).rotateX(Math.PI / 2), ferro); b.position.set(x, 2.3, ZP + 0.06); sc.add(b);
+    const v = new THREE.Mesh(new THREE.CircleGeometry(0.055, 20), new THREE.MeshBasicMaterial({ color: 0x1a0c04 })); v.position.set(x, 2.3, ZP + 0.095); sc.add(v);
     return v;
   });
   // ---------- Le tubature: una per valvola (fino alla sua spia) e la principale (dal soffitto) ----------
@@ -253,9 +230,12 @@ PZ.creaTombino = function (o) {
     const m = matTubo(), g = new THREE.Group();
     for (let i = 0; i < punti.length - 1; i++) {
       const a = new V3().fromArray(punti[i]), b = new V3().fromArray(punti[i + 1]), l = a.distanceTo(b);
-      const s = new THREE.Mesh(new THREE.CylinderGeometry(raggio, raggio, l, 7), m);
+      const s = new THREE.Mesh(new THREE.CylinderGeometry(raggio, raggio, l, 14), m);
       s.position.copy(a).add(b).multiplyScalar(0.5); s.quaternion.setFromUnitVectors(new V3(0, 1, 0), b.clone().sub(a).normalize()); g.add(s);
-      if (i > 0) { const e = new THREE.Mesh(new THREE.SphereGeometry(raggio * 1.35, 7, 5), m); e.position.copy(a); g.add(e); }
+      [i > 0 ? raggio * 1.5 : -1, i < punti.length - 2 ? l - raggio * 1.5 : -1].forEach(function (k) {      // (fase 135) le flange accanto alle curve
+        if (k < 0 || l < raggio * 5) return; const f = new THREE.Mesh(new THREE.CylinderGeometry(raggio * 1.42, raggio * 1.42, 0.035, 14), m); f.position.copy(a).lerp(b, k / l); f.quaternion.copy(s.quaternion); g.add(f);
+      });
+      if (i > 0) { const e = new THREE.Mesh(new THREE.SphereGeometry(raggio * 1.12, 14, 10), m); e.position.copy(a); g.add(e); }
     }
     sc.add(g); return { g: g, m: m };
   }
@@ -289,20 +269,21 @@ PZ.creaTombino = function (o) {
   ];
   VALV.forEach(function (v, i) {
     v.g = new THREE.Group(); v.g.position.copy(v.p).addScaledVector(v.n, 0.09); v.g.lookAt(v.g.position.clone().add(v.n)); sc.add(v.g);
-    const rossa = mat(new THREE.MeshLambertMaterial({ color: 0x7a1a12, emissive: 0x100000 }));
+    const rossa = PZ.materia(new THREE.MeshPhongMaterial({ color: 0x9a1c12, emissive: 0x160201, specular: 0x7a4030, shininess: 50 }), 'vernice');
     v.ruota = new THREE.Group(); v.g.add(v.ruota);
-    v.ruota.add(new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.03, 5, 12), rossa));
-    for (let k = 0; k < 2; k++) { const r = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.03, 0.03), rossa); r.rotation.z = k * Math.PI / 2; v.ruota.add(r); }
-    v.ruota.add(new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.08, 6).rotateX(Math.PI / 2), rossa));
-    v.cv = document.createElement('canvas'); v.cv.width = v.cv.height = 32; v.tex = tex(v.cv);
-    v.targa = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.62), mat(new THREE.MeshLambertMaterial({ map: v.tex, emissive: 0xffffff, emissiveMap: v.tex, emissiveIntensity: 0.6 })));
-    v.targa.position.copy(v.p).addScaledVector(v.n, 0.05); v.targa.position.y = 1.62; v.targa.lookAt(v.targa.position.clone().add(v.n)); sc.add(v.targa);
+    v.ruota.add(new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.028, 10, 32), rossa));
+    for (let k = 0; k < 2; k++) { const r = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.4, 8), rossa); r.rotation.z = k * Math.PI / 2; v.ruota.add(r); }
+    v.ruota.add(new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 0.08, 16).rotateX(Math.PI / 2), rossa));
+    v.cv = document.createElement('canvas'); v.cv.width = v.cv.height = 256; v.cv.getContext('2d').scale(8, 8); v.tex = nitida(v.cv);   /* (fase 135) disegnata 8 volte più fine, stesse forme */
+    v.targa = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.62), mat(new THREE.MeshLambertMaterial({ map: v.tex, emissive: 0xffffff, emissiveMap: v.tex, emissiveIntensity: 0.42 })));
+    v.targa.position.copy(v.p).addScaledVector(v.n, 0.075);   /* (fase 135) davanti al tubo: il simbolo si legge intero */
+     v.targa.position.y = 1.62; v.targa.lookAt(v.targa.position.clone().add(v.n)); sc.add(v.targa);
     v.vapore = [];
   });
   // l'orologio dipinto (a sinistra della porta): un cerchio d'ambra, le tacche, i tre simboli sulle ore, la lancetta
   // che indica il primo e la freccia del verso. Leggermente luminoso: è la cosa che si nota nel buio.
-  const cvOro = document.createElement('canvas'); cvOro.width = cvOro.height = 128;
-  const texOro = tex(cvOro);
+  const cvOro = document.createElement('canvas'); cvOro.width = cvOro.height = 512; cvOro.getContext('2d').scale(4, 4);
+  const texOro = nitida(cvOro);
   const murale = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.1), mat(new THREE.MeshLambertMaterial({ map: texOro, transparent: true, emissive: 0xffffff, emissiveMap: texOro, emissiveIntensity: 0.45 })));
   murale.position.set(-1.35, 1.25, -MURO + 0.02); sc.add(murale);
   const PRESA_MURALE = new V3(-1.35, 0, -MURO + 0.45);
@@ -325,7 +306,7 @@ PZ.creaTombino = function (o) {
     g.fillStyle = '#b3101a'; g.beginPath(); g.arc(c, c, 5, 0, 7); g.fill();
     // sporco e graffi sopra la vernice
     const r = PZ.ps1.casuale(77); g.globalCompositeOperation = 'destination-out';
-    for (let i = 0; i < 90; i++) g.fillRect(Math.floor(r() * N), Math.floor(r() * N), 1 + Math.floor(r() * 3), 1);
+    for (let i = 0; i < 90; i++) { g.beginPath(); g.ellipse(r() * N, r() * N, 0.4 + r() * 1.3, 0.25 + r() * 0.35, r() * 3, 0, 7); g.fill(); }      // vernice scrostata
     g.globalCompositeOperation = 'source-over';
   }
   // ---------- La scala per risalire (angolo sud-ovest) con la luce fredda della strada che scende dal tombino ----------
@@ -341,8 +322,16 @@ PZ.creaTombino = function (o) {
   // ---------- Luci: una lampadina appesa che sfarfalla, una luce rossa che cresce con l'ansia ----------
   sc.add(new THREE.HemisphereLight(0x7a7460, 0x2a2218, 1.7));   // (visibilità) +70%
   const lampadina = new THREE.PointLight(0xffd090, 2.2, 10, 1.4); lampadina.position.set(0.2, 2.35, -0.2); sc.add(lampadina);
-  const bulbo = new THREE.Mesh(new THREE.SphereGeometry(0.06, 6, 4), new THREE.MeshBasicMaterial({ color: 0xffe0a0 })); bulbo.position.set(0.2, 2.45, -0.2); sc.add(bulbo);
+  const bulbo = new THREE.Mesh(new THREE.SphereGeometry(0.055, 14, 10), new THREE.MeshBasicMaterial({ color: 0xffe0a0 })); bulbo.position.set(0.2, 2.45, -0.2); sc.add(bulbo);
   const filo = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.5, 4), new THREE.MeshBasicMaterial({ color: 0x111111 })); filo.position.set(0.2, 2.75, -0.2); sc.add(filo);
+  // (fase 135) il piatto di ferro sopra la lampadina, il suo alone, la polvere e la luce fredda che cade dal tombino
+  const piatto = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.2, 0.09, 20, 1, true), new THREE.MeshPhongMaterial({ color: 0x2a2620, side: THREE.DoubleSide, emissive: 0x1a1006 })); piatto.position.set(0.2, 2.53, -0.2); sc.add(piatto);
+  const aloneL = new THREE.Sprite(new THREE.SpriteMaterial({ map: PZ.natura.alone(255, 190, 100), transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); aloneL.position.set(0.2, 2.42, -0.2); aloneL.scale.set(1.5, 1.5, 1); sc.add(aloneL);
+  const fascio = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.62, ALTO + 0.3, 28, 1, true), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { uT: PZ.natura.tempo },
+    vertexShader: 'varying vec3 n, v; varying float h; void main() { vec4 q = modelViewMatrix * vec4(position, 1.0); n = normalMatrix * normal; v = -q.xyz; h = uv.y; gl_Position = projectionMatrix * q; }',
+    fragmentShader: 'uniform float uT; varying vec3 n, v; varying float h; void main() { float f = abs(dot(normalize(n), normalize(v))); gl_FragColor = vec4(vec3(0.2, 0.26, 0.42) * f * f * smoothstep(0.0, 0.25, h) * smoothstep(1.0, 0.6, h) * (0.3 + 0.4 * h) * (0.92 + 0.08 * sin(uT * 0.8)), 1.0); }' }));
+  fascio.position.set(-MX + 0.55, (ALTO + 0.3) / 2, ZS); fascio.visible = PZ.natura.gl2(); sc.add(fascio);
+  { const q = []; for (let i = 0; i < 60; i++) q.push((rnd() - 0.5) * 3.4, 0.4 + rnd() * 2, -2.4 + rnd() * 5); PZ.natura.lucciole(sc, q, 0xffd8a0, 0.012, 0.35); }
   const luceRossa = new THREE.PointLight(0xff1a10, 0, 9, 1.5); luceRossa.position.set(0.5, 2.0, 1.4); sc.add(luceRossa);
   // gli occhi nel buio (verso la fine): due punti rossi che compaiono e spariscono negli angoli
   const matOcchi = new THREE.SpriteMaterial({ map: PZ.ps1.alone(255, 40, 30, 4), color: 0xffffff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
@@ -660,6 +649,7 @@ PZ.creaTombino = function (o) {
     let ix = S.input.x, iz = S.input.z; const K = S.tasti;
     if (K.KeyA || K.ArrowLeft) ix -= 1; if (K.KeyD || K.ArrowRight) ix += 1; if (K.KeyW || K.ArrowUp) iz -= 1; if (K.KeyS || K.ArrowDown) iz += 1;
     giocatore.aggiorna(dt, ix, iz, !gioca || S.lente);
+    PZ.natura.passo(performance.now() / 1000);
     luceRagazzo.position.set(giocatore.pos.x, 2.1, giocatore.pos.z + 0.6);
     // il pulsante: compare solo vicino a qualcosa
     const v = gioca ? vicino() : null;
@@ -802,6 +792,7 @@ PZ.creaTombino = function (o) {
     const w = renderer.domElement.width, h = renderer.domElement.height;
     if (Math.abs(cam.aspect - w / h) > 1e-3) { cam.aspect = w / h; cam.updateProjectionMatrix(); }
     renderer.setRenderTarget(null); const ac = renderer.autoClear; renderer.autoClear = true;
+    UM.aggiorna(lampadina.intensity, luceRossa.intensity, giocatore.pos.x, giocatore.pos.z); aloneL.material.opacity = 0.24 * lampadina.intensity;
     try { PZ.grafica.disegna(sc, cam, 'sotto'); DG.render++; DG.calls = renderer.info.render.calls; DG.tri = renderer.info.render.triangles; } catch (e) { renderer.autoClear = ac; guasto('disegno', e); return; }
     renderer.autoClear = ac;
     if (!semplice && controlli < 3) { controlli++; if (falliti()) { semplifica(); renderer.render(sc, cam); } }
