@@ -12,18 +12,35 @@
 PZ.creaOcchi = function (scena, capacita) {
   const V3 = THREE.Vector3;
   // iride: anello ambrato scuro, giallo acceso, pupilla nera, riflesso bianco
-  const c = document.createElement('canvas'); c.width = c.height = 32;
-  const g = c.getContext('2d');
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d'); g.scale(4, 4);   // (fase 133) lo stesso occhio, quattro volte più definito
   const gr = g.createRadialGradient(16, 16, 2, 16, 16, 16);
   gr.addColorStop(0, '#fff1a0'); gr.addColorStop(0.45, '#ffd23a'); gr.addColorStop(0.8, '#e09a10'); gr.addColorStop(1, '#6a3a00');
   g.fillStyle = gr; g.fillRect(0, 0, 32, 32);
-  g.fillStyle = '#050307'; g.beginPath(); g.arc(16, 16, 5.5, 0, 7); g.fill();
-  g.fillStyle = '#ffffff'; g.fillRect(19, 10, 3, 3);
-  const tex = new THREE.CanvasTexture(c); tex.magFilter = tex.minFilter = THREE.NearestFilter;
-  const matS = new THREE.MeshBasicMaterial({ color: 0xd9d0aa, fog: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+  // fibre dell'iride, dal centro verso il bordo, e l'anello scuro attorno
+  { const rf = PZ.ps1.casuale(41); for (let i = 0; i < 130; i++) { const a = rf() * 6.283, r0 = 5 + rf() * 3, r1 = 9 + rf() * 6; g.strokeStyle = rf() < 0.5 ? 'rgba(120,58,0,.5)' : 'rgba(255,240,150,.45)'; g.lineWidth = 0.15 + rf() * 0.3; g.beginPath(); g.moveTo(16 + Math.cos(a) * r0, 16 + Math.sin(a) * r0); g.lineTo(16 + Math.cos(a + 0.06) * r1, 16 + Math.sin(a + 0.06) * r1); g.stroke(); } }
+  g.strokeStyle = 'rgba(40,16,0,.8)'; g.lineWidth = 1.6; g.beginPath(); g.arc(16, 16, 15.2, 0, 7); g.stroke();
+  const vivi = PZ.grafica && PZ.grafica.gl2();                // pupilla e riflesso li disegna lo shader, su piani diversi
+  if (!vivi) { g.fillStyle = '#050307'; g.beginPath(); g.arc(16, 16, 5.5, 0, 7); g.fill(); g.fillStyle = '#ffffff'; g.fillRect(19, 10, 3, 3); }
+  const tex = new THREE.CanvasTexture(c); tex.magFilter = THREE.LinearFilter; tex.minFilter = THREE.LinearMipmapLinearFilter;
+  // il bianco dell'occhio: più scuro ai bordi (l'ombra delle palpebre) e con qualche vena
+  const cs = document.createElement('canvas'); cs.width = cs.height = 128; { const h = cs.getContext('2d'), rv = PZ.ps1.casuale(43); const k = h.createRadialGradient(64, 64, 20, 64, 64, 64); k.addColorStop(0, '#ffffff'); k.addColorStop(0.72, '#e2d6b0'); k.addColorStop(1, '#4a3018'); h.fillStyle = k; h.fillRect(0, 0, 128, 128);
+    for (let i = 0; i < 15; i++) { let a = i / 15 * 6.283 + rv() * 0.3, q = 63; h.strokeStyle = 'rgba(150,34,20,.5)'; h.lineWidth = 0.8 + rv(); h.beginPath(); h.moveTo(64 + Math.cos(a) * q, 64 + Math.sin(a) * q); for (let j = 0; j < 4; j++) { q -= 4 + rv() * 5; a += (rv() - 0.5) * 0.25; h.lineTo(64 + Math.cos(a) * q, 64 + Math.sin(a) * q); } h.stroke(); } }
+  const texS = new THREE.CanvasTexture(cs); texS.magFilter = THREE.LinearFilter; texS.minFilter = THREE.LinearMipmapLinearFilter;
+  const matS = new THREE.MeshBasicMaterial({ color: 0xd9d0aa, map: texS, fog: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
   const matI = new THREE.MeshBasicMaterial({ map: tex, fog: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
-  const sclere = new THREE.InstancedMesh(new THREE.CircleGeometry(1, 10), matS, capacita);
-  const iridi = new THREE.InstancedMesh(new THREE.CircleGeometry(0.62, 10), matI, capacita);
+  // (fase 133) OCCHI CON PROFONDITÀ: la pupilla sta in fondo e il riflesso sulla cornea davanti. Quando la telecamera o
+  // il demone si muovono i due piani scorrono al contrario, e l'occhio sembra una palla di vetro che ti segue
+  if (vivi) {
+    matI.onBeforeCompile = function (sh) {
+      sh.uniforms.uCamM = PZ.camG; sh.uniforms.uTempoM = PZ.tempoM;
+      sh.vertexShader = 'uniform vec3 uCamM; varying vec2 vPar; varying float vCaso;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n mat4 mO = modelMatrix * instanceMatrix; vec3 wO = (mO * vec4(0.0, 0.0, 0.0, 1.0)).xyz, vO = normalize(uCamM - wO); vPar = vec2(dot(vO, normalize(mO[0].xyz + vec3(1e-6))), dot(vO, normalize(mO[1].xyz + vec3(1e-6)))); vCaso = fract(wO.x * 3.7 + instanceMatrix[0][0] * 91.0);');
+      sh.fragmentShader = 'uniform float uTempoM; varying vec2 vPar; varying float vCaso;\n' + sh.fragmentShader.replace('#include <map_fragment>',
+        'vec2 cO = vUv - 0.5; vec4 iO = mapTexelToLinear(texture2D(map, clamp(vUv + vPar * 0.05, 0.02, 0.98))); diffuseColor *= iO; float dO = length(cO + vPar * 0.11), pO = 0.165 + 0.02 * sin(uTempoM * 1.7); diffuseColor.rgb *= mix(0.03, 1.0, smoothstep(pO, pO + 0.035, dO)); diffuseColor.rgb *= 1.0 - 0.35 * smoothstep(0.1, 0.5, cO.y + 0.12); float hO = 1.0 - smoothstep(0.045, 0.085, length(cO - vec2(0.13, 0.17) - vPar * 0.09)); float h2 = 1.0 - smoothstep(0.02, 0.05, length(cO + vec2(0.15, 0.16) - vPar * 0.09)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.25, 1.2, 1.0), max(hO, 0.45 * h2));');
+    };
+  }
+  const sclere = new THREE.InstancedMesh(new THREE.CircleGeometry(1, 14), matS, capacita);
+  const iridi = new THREE.InstancedMesh(new THREE.CircleGeometry(0.62, 14), matI, capacita);
   const ZERO = new THREE.Matrix4().makeScale(0, 0, 0);
   [sclere, iridi].forEach(function (m) {
     m.frustumCulled = false; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -80,7 +97,7 @@ PZ.creaOcchi = function (scena, capacita) {
 // Materiale del corpo: nero con un velo viola, NON toccato dalla foschia (da lontano resta una sagoma nera)
 PZ.materialeDemoni = (function () {
   let m = null;
-  return function () { return m || (m = new THREE.MeshLambertMaterial({ vertexColors: true, fog: false })); };
+  return function () { return m || (m = PZ.materia(new THREE.MeshLambertMaterial({ vertexColors: true, fog: false }), 'demone')); };
 })();
 PZ.bagliore = (function () {   // alone giallo per l'occhio grande, visibile anche da lontano
   let t = null;
@@ -271,7 +288,7 @@ PZ.manoneDemone = function (lato) {
 };
 PZ.matArtigliDemone = (function () {
   let m = null;
-  return function () { return m || (m = new THREE.MeshPhongMaterial({ vertexColors: true, specular: 0x6a6040, shininess: 40, flatShading: true, fog: false })); };
+  return function () { return m || (m = PZ.materia(new THREE.MeshPhongMaterial({ vertexColors: true, specular: 0x6a6040, shininess: 40, flatShading: true, fog: false }), 'pelle')); };
 })();
 
 // ---------- Il demone che insegue ----------
@@ -307,7 +324,7 @@ PZ.creaDemone = function (scena, occhi, opz) {
   G.radice.add(aura);
   D.aura = aura;
 
-  let fase = 0, t = 0, scatto = 0, scattoV = 0, scattoTesta = 0, prossimoScatto = 1;
+  let aL = 0, chL = 0.28, fase = 0, t = 0, scatto = 0, scattoV = 0, scattoTesta = 0, prossimoScatto = 1;
   const V3 = THREE.Vector3, tmp = new V3(), tmp2 = new V3();
   const invRadice = new THREE.Matrix4(), PIEDE = [new V3(0, -0.05, -0.03), new V3(0, -0.05, 0.15), new V3(0, -0.035, 0.33), new V3(0, -0.035, 0)];   // punti sotto la suola
   D.mostra = function () { D.visibile = true; G.radice.visible = true; };
@@ -324,7 +341,10 @@ PZ.creaDemone = function (scena, occhi, opz) {
     if (prossimoScatto <= 0) { scatto = (rnd() - 0.5) * 1.6; scattoV = rnd() < 0.5 ? 0 : 1; scattoTesta = (rnd() - 0.5) * 1.2; prossimoScatto = 0.9 + rnd() * 2.8; }
     scatto *= Math.exp(-dt * 7); scattoTesta *= Math.exp(-dt * 5);
     const n1 = R(t, 1), n2 = R(t * 1.4, 7), n3 = R(t * 0.8, 13);
-    const a = corre ? 1 : modo === 'cammina' ? 0.55 : 0;
+    // (fase 133) si passa da fermo a cammina a corre senza scalini (gli scatti innaturali restano, sono voluti)
+    aL += ((corre ? 1 : modo === 'cammina' ? 0.55 : 0) - aL) * Math.min(1, dt * 7);
+    chL += ((corre ? 0.62 : modo === 'cammina' ? 0.38 : 0.28) - chL) * Math.min(1, dt * 6);
+    const a = aL;
     // (fase 14) inclinazione delle braccia per puntarle sul bersaglio mentre corre: dalla spalla (quota circa) alla
     // testa del ragazzo; relativa al busto chino (spalla.x negativa = in avanti; -PI/2 rispetto al busto = orizzontale)
     let mira = -1.95;
@@ -365,7 +385,7 @@ PZ.creaDemone = function (scena, occhi, opz) {
     if (scattoV) G.spalla[0].rotation.z += scatto * 0.6; else G.spalla[1].rotation.x += scatto * 0.5;
     // busto chino in avanti, si torce a ogni passo; il bacino sobbalza
     G.bacino.position.y = corpo.prop.anca - (corre ? 0.12 + 0.07 * Math.abs(Math.sin(fase)) : modo === 'cammina' ? 0.04 * Math.abs(Math.sin(fase)) : 0.02 * (1 + n1));
-    G.busto.rotation.x = (corre ? 0.62 : modo === 'cammina' ? 0.38 : 0.28) + 0.05 * Math.sin(2 * fase) + 0.04 * n2;
+    G.busto.rotation.x = chL + 0.05 * Math.sin(2 * fase) + 0.04 * n2;
     G.busto.rotation.y = 0.14 * a * Math.sin(fase) + 0.05 * n3;
     G.busto.rotation.z = 0.06 * n1 + (modo === 'cammina' ? 0.08 * Math.sin(fase) : 0);
     // testa: fissa il bersaglio anche mentre il corpo si muove, piegata di lato, con scatti improvvisi
@@ -386,7 +406,8 @@ PZ.creaDemone = function (scena, occhi, opz) {
     [0, 1].forEach(function (i) { PIEDE.forEach(function (p) { tmp.copy(p); G.caviglia[i].localToWorld(tmp).applyMatrix4(invRadice); if (tmp.y < basso) basso = tmp.y; }); });
     if (basso < 0) G.bacino.position.y -= basso;
     const k = intensita === undefined ? 0.5 : intensita;
-    alone.material.opacity = 0.3 + 0.45 * k; alone.scale.setScalar(0.32 + 0.4 * k);
+    alone.material.opacity = (0.3 + 0.45 * k) * (PZ.grafica && PZ.grafica.gl2() ? 0.42 : 1);   // (fase 133) il bagliore ora lo fa l'immagine: qui meno, così la pupilla si vede
+    alone.scale.setScalar(0.32 + 0.4 * k);
     aura.material.opacity = 0.35 + 0.35 * k;
     G.radice.updateMatrixWorld(true);
   };

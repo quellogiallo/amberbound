@@ -14,7 +14,7 @@ PZ.creaLuceStrada = function (o) {
   if (!attiva) return { prima: function () {}, dopo: function () {}, veste: function () {} };
   const XT = citta.BORDO + 0.75, V4 = THREE.Vector4, V3 = THREE.Vector3;
   const U = {
-    uCamG: { value: new V3() }, uLampZ: { value: 0 }, uLampI: { value: 1 }, uLampCol: { value: new THREE.Color(CL.lampione) },
+    uCamG: PZ.camG, uLampZ: { value: 0 }, uLampI: { value: 1 }, uLampCol: { value: new THREE.Color(CL.lampione) },
     uFari: { value: [new V4(), new V4(), new V4(), new V4()] }, uFaroCol: { value: new THREE.Color(CL.faro) },
     uLunaDir: { value: new V3(4, 15.5, -118).normalize() }, uLunaCol: { value: new THREE.Color(CL.luna) },
     uRifl: { value: null }, uRiflM: { value: new THREE.Matrix4() }, uRiflOn: { value: 0 }, uRumore: { value: rumore() }, uTempoL: { value: 0 }, uBuioL: { value: 0 },
@@ -113,7 +113,10 @@ PZ.creaLuceStrada = function (o) {
       if (tipo === 'citta') S.push('float cG = floor(vUG.x + 0.5), verG = cG == 2.0 ? 1.0 : 0.0, vetG = cG == 3.0 ? 1.0 : 0.0; if (cG == 4.0) { gl_FragColor.rgb += diffuseColor.rgb * (0.7 * luceG(vWG, -nG) + uLunaCol * 0.12 * (1.0 - uBuioL)); gl_FragColor.rgb *= 0.72 + 0.5 * smoothstep(-0.6, 0.9, nG.y); } if (cG == 5.0) gl_FragColor.rgb += diffuseColor.rgb * 1.25;');
       if (tipo === 'citta') S.push('float nvG = clamp(dot(nG, vG), 0.0, 1.0), fr2 = mix(mix(0.015, 0.11, verG), 0.26, vetG) + mix(0.12, 0.8, max(verG, vetG)) * pow(1.0 - nvG, 4.0); if (inStr > 0.5 && vWG.y > 0.24 && cG < 4.0) gl_FragColor.rgb += ambienteG(vWG, reflect(-vG, nG), fogColor) * fr2;');
       if (tipo === 'ostacolo') S.push('gl_FragColor.rgb += diffuseColor.rgb * (0.38 + 0.5 * smoothstep(8.0, 30.0, dG)) * (1.0 - 0.35 * uBuioL);');
-      if (tipo === 'figura') S.push('float bo = pow(clamp(1.0 - dot(nG, vG), 0.0, 1.0), 2.2); gl_FragColor.rgb += uLunaCol * bo * (0.2 + 0.75 * max(dot(nG, normalize(vec3(uLunaDir.x, 0.35, uLunaDir.z))), 0.0)) + diffuseColor.rgb * uLampCol * uLampI * bo * 0.25;');
+      // (fase 133) la bici riflette lampioni, luna e vetrine; la pelle del demone è bagnata e increspata
+      if (tipo === 'lucido') S.push('gl_FragColor.rgb *= 0.76; gl_FragColor.rgb += ambienteG(vWG, reflect(-vG, nG), fogColor) * (0.14 + 0.7 * pow(1.0 - clamp(dot(nG, vG), 0.0, 1.0), 4.0)) + diffuseColor.rgb * uLampCol * uLampI * 0.12;');
+      if (tipo === 'demone') S.push('vec3 nD = normalize(nG + 0.12 * increspa(vLG * 0.8)); float bD = 1.0 - clamp(dot(nD, vG), 0.0, 1.0); gl_FragColor.rgb += ambienteG(vWG, reflect(-vG, nD), fogColor * 0.6) * (0.24 + 0.7 * pow(bD, 3.0)) + uLunaCol * vec3(1.0, 0.8, 0.9) * pow(bD, 5.0) * 0.22;');
+      if (tipo === 'figura') S.push('float bo = pow(clamp(1.0 - dot(nG, vG), 0.0, 1.0), 3.6); gl_FragColor.rgb += uLunaCol * vec3(1.0, 0.8, 1.05) * bo * (0.2 + 0.75 * max(dot(nG, normalize(vec3(uLunaDir.x, 0.35, uLunaDir.z))), 0.0)) + diffuseColor.rgb * uLampCol * uLampI * bo * 0.25;');
     }
     S.push('#include <fog_fragment>');
     // nebbia bassa che striscia, solo lontano (vicino gli ostacoli restano netti), calda verso la luna
@@ -148,7 +151,7 @@ PZ.creaLuceStrada = function (o) {
     vesti(MAT.luci, 'luce', 1.9); vesti(MAT.insegne, 'luce', 1.15);
     citta.cielo.luna.luna.material.color.setRGB(1.28, 1.02, 0.82);      // la luna: ambra piena, abbastanza forte da fare alone
     traffico.auto.forEach(function (a) { a.gruppo.traverse(function (q) { if (q.isMesh && q.material.isMeshBasicMaterial && q.material.vertexColors) vesti(q.material, 'luce', 2.6); }); });
-    scena.traverse(function (q) { if (q.isMesh) [].concat(q.material).forEach(function (m) { if (m.isMeshLambertMaterial || m.isMeshPhongMaterial || m.isMeshStandardMaterial) vesti(m, m.userData.ostacolo ? 'ostacolo' : 'figura'); }); });
+    scena.traverse(function (q) { if (q.isMesh) [].concat(q.material).forEach(function (m) { if (m.isMeshLambertMaterial || m.isMeshPhongMaterial || m.isMeshStandardMaterial) vesti(m, m.userData.ostacolo ? 'ostacolo' : { vernice: 'lucido', metallo: 'lucido', demone: 'demone' }[m.userData.materia] || 'figura'); }); });
   }
 
   // ---------- I fasci nella foschia: sotto ogni lampione e davanti alle auto (due soli disegni) ----------
