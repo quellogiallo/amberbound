@@ -22,6 +22,11 @@ PZ.grafica = (function () {
   const ascolta = [], puntiVisti = new WeakSet(), punti = [];
   const dim = { w: 360, h: 640 };
 
+  // (fase 134) che cosa sa fare questo telefono: serve già prima di costruire la cameretta
+  function conosci(renderer) {
+    gl2 = !!renderer.capabilities.isWebGL2;
+    try { telefono = matchMedia('(pointer: coarse)').matches || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent); } catch (e) {}
+  }
   function avvia(renderer, st) {
     R = renderer; stage = st; gl2 = !!R.capabilities.isWebGL2;
     try { telefono = matchMedia('(pointer: coarse)').matches || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent); } catch (e) {}
@@ -161,6 +166,6 @@ PZ.grafica = (function () {
     if (Q.lente >= 2 && i > 0) { Q.lente = 0; Q.prima = voto; Q.da = livello; Q.prova = 1; imposta(ORDINE[i - 1]); }
   }
 
-  return { avvia: avvia, imposta: imposta, disegna: disegna, dim: dim, suCambio: function (f) { ascolta.push(f); if (R) f(livello, C.livelli[livello]); },
+  return { avvia: avvia, conosci: conosci, imposta: imposta, disegna: disegna, dim: dim, suCambio: function (f) { ascolta.push(f); if (R) f(livello, C.livelli[livello]); },
     livello: function () { return livello; }, telefono: function () { return telefono; }, gl2: function () { return gl2; }, hdr: function () { return hdr; }, get renderer() { return R; } };
 })();

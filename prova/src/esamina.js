@@ -82,7 +82,7 @@ PZ.creaEsamina = function (o) {
     elAiuto.innerHTML = op.aiuto || AIUTO;
     btnApri.style.display = tocca ? '' : 'none';                        // (fase 62) APRI solo se c'è qualcosa da aprire
     el.classList.add('vis'); aperto = true; dopo = op.dopo || null; tAperto = performance.now();
-    luce.intensity = 1.5; luce2.intensity = 0.7;
+    luce.intensity = 1.5 * (PZ.grafica && PZ.grafica.gl2() ? 0.55 : 1); luce2.intensity = 0.7 * (PZ.grafica && PZ.grafica.gl2() ? 0.55 : 1);
   }
   function chiudi(muto) {
     if (!aperto) return;

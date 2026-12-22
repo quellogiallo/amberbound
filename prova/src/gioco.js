@@ -17,8 +17,13 @@
     stage.insertBefore(renderer.domElement, stage.firstChild);
 
     const scena = new THREE.Scene();
+    if (PZ.grafica.conosci) PZ.grafica.conosci(renderer);
     const stanza = PZ.creaStanza(scena);
     const giocatore = PZ.creaGiocatore(scena, stanza);
+
+    // (fase 134) l'ombra del ragazzo segue i suoi passi (stesse ombre proiettate della strada)
+    let ombreStanza = null;
+    if (PZ.grafica.gl2() && PZ.creaOmbre) { giocatore.ragazzo.gruppo.traverse(function (o) { o.castShadow = false; }); ombreStanza = PZ.creaOmbre(scena, { luce: [0.26, -1, 0.34], opacita: 0.42, opacitaMacchia: 0.6 }); ombreStanza.piano(0, 1, 0, 0.016); ombreStanza.segui(giocatore.ragazzo.gruppo, { macchia: [0.3, 0.26] }); }
 
     // Formato verticale 9:16 centrato, immagine interna a bassa risoluzione ingrandita a pixel netti
     const iw = CONFIG.schermo.larghezzaInterna, ih = CONFIG.schermo.altezzaInterna, prop = iw / ih;
@@ -558,7 +563,7 @@
       if (tasti.KeyW || tasti.ArrowUp) iz -= 1; if (tasti.KeyS || tasti.ArrowDown) iz += 1;
       const fermo = (!stato.iniziato || stato.modale || stato.bloccato > 0) ? (stato.chino ? 'chino' : true) : false;
       giocatore.aggiorna(dt, ix, iz, fermo);
-      stanza.aggiorna(tMondo, dt, giocatore.pos);
+      stanza.aggiorna(tMondo, dt, giocatore.pos, renderer);
       esamina.aggiorna(dt);
 
       // pulsante INTERAGISCI: compare solo vicino a un oggetto
@@ -574,6 +579,7 @@
       camera.position.copy(camPos);
       if (scossa > 0) { scossa -= dt; camera.position.x += (Math.random() - 0.5) * scossa * 0.5; camera.position.y += (Math.random() - 0.5) * scossa * 0.4; }
       camera.lookAt(camFuoco);
+      if (ombreStanza) ombreStanza.aggiorna();
       PZ.grafica.disegna(scena, camera, 'cameretta');
     }
     requestAnimationFrame(ciclo);
