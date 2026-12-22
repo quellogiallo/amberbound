@@ -26,6 +26,8 @@ PZ.creaCielo = function (scena) {
     new THREE.SphereGeometry(900, 24, 16),
     new THREE.MeshBasicMaterial({ map: texCielo, side: THREE.BackSide, fog: false, depthWrite: false })
   );
+  // (fase 135) nuvole leggere che passano, con il bordo dorato vicino alla luna
+  PZ.natura.nuvole(cielo.material, { luce: new THREE.Vector3().fromArray(PZ.CONFIG.luna.posizione), scuro: 0x0a1230, chiaro: 0xb89a4a, quanto: 0.62, soglia: 0.47 });
   cielo.renderOrder = -10;
   scena.add(cielo);
 
@@ -41,7 +43,7 @@ PZ.creaCielo = function (scena) {
   }
   const geoStelle = new THREE.BufferGeometry();
   geoStelle.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  const stelle = new THREE.Points(geoStelle, new THREE.PointsMaterial({
+  const stelle = PZ.natura.gl2() ? PZ.natura.stelle(pos, 0xd8e2ff, 1.0, new THREE.Vector3().fromArray(PZ.CONFIG.luna.posizione)) : new THREE.Points(geoStelle, new THREE.PointsMaterial({
     color: C.grigioFreddo, size: 1.6, sizeAttenuation: false, fog: false
   }));
   stelle.frustumCulled = false;

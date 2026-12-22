@@ -4,6 +4,7 @@
 // arrivano in fondo al sentiero l'immagine sfuma e la passeggiata ricomincia.
 //   const M = PZ.creaSfondoMenu(renderer)   M.passo(dt) (aggiorna e disegna)   M.libera() (quando si entra nel gioco)
 PZ.creaSfondoMenu = function (renderer) {
+  if (PZ.grafica.conosci) PZ.grafica.conosci(renderer);
   const V3 = THREE.Vector3, A = PZ.anim, SCH = PZ.CONFIG.schermo, P1 = PZ.ps1;
   const scena = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(50, SCH.larghezzaInterna / SCH.altezzaInterna, 0.1, 2500);
@@ -21,34 +22,34 @@ PZ.creaSfondoMenu = function (renderer) {
   }
   const texCielo = new THREE.CanvasTexture(cv); texCielo.magFilter = texCielo.minFilter = THREE.LinearFilter;   // (fase 130) sfumato
   const cielo = new THREE.Mesh(new THREE.SphereGeometry(900, 24, 16), new THREE.MeshBasicMaterial({ map: texCielo, side: THREE.BackSide, fog: false, depthWrite: false }));
+  const DIR_SOLE = new V3(-0.12, 0.045, -1).normalize();
+  PZ.natura.nuvole(cielo.material, { luce: DIR_SOLE, scuro: 0x5a2c4c, chiaro: 0xd8763a, quanto: 0.85, soglia: 0.42 });   // (fase 135) nuvole accese dal sole basso
   cielo.renderOrder = -10; scena.add(cielo);
   // il sole: basso sul mare, davanti a loro (un disco e due aloni a fasce)
-  const DIR_SOLE = new V3(-0.12, 0.045, -1).normalize();
   const sole = new THREE.Group(); scena.add(sole);
-  const alone1 = new THREE.Sprite(new THREE.SpriteMaterial({ map: P1.alone(255, 170, 80, 7), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false, opacity: 0.9 }));
+  const alone1 = new THREE.Sprite(new THREE.SpriteMaterial({ map: PZ.natura.gl2() ? PZ.natura.alone(255, 140, 50) : P1.alone(255, 170, 80, 7), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false, opacity: 0.9 }));
   alone1.scale.set(380, 380, 1); sole.add(alone1);
-  const alone2 = new THREE.Sprite(new THREE.SpriteMaterial({ map: P1.alone(255, 220, 140, 5), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false, opacity: 1 }));
+  const alone2 = new THREE.Sprite(new THREE.SpriteMaterial({ map: PZ.natura.gl2() ? PZ.natura.alone(255, 190, 90) : P1.alone(255, 220, 140, 5), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false, opacity: 1 }));
   alone2.scale.set(110, 110, 1); sole.add(alone2);
-  const disco = new THREE.Mesh(new THREE.CircleGeometry(26, 20), new THREE.MeshBasicMaterial({ color: 0xffe6a0, fog: false, depthWrite: false }));
+  const disco = new THREE.Mesh(new THREE.CircleGeometry(26, 48), new THREE.MeshBasicMaterial({ color: 0xffe6a0, fog: false, depthWrite: false }));
   sole.add(disco);
+  const KA = PZ.natura.gl2() ? 0.4 : 1; alone2.material.opacity = KA; if (KA < 1) disco.material.color.setRGB(1.5, 1.12, 0.55);   // (fase 135) aloni morbidi: il disco resta un disco
   // stelle appena accese in alto (il cielo verso la notte del gioco)
   const nS = 120, posS = new Float32Array(nS * 3), rs = P1.casuale(19);
   for (let i = 0; i < nS; i++) { const az = rs() * Math.PI * 2, el = Math.asin(0.45 + rs() * 0.55); posS[i * 3] = Math.cos(az) * Math.cos(el) * 800; posS[i * 3 + 1] = Math.sin(el) * 800; posS[i * 3 + 2] = Math.sin(az) * Math.cos(el) * 800; }
   const geoS = new THREE.BufferGeometry(); geoS.setAttribute('position', new THREE.BufferAttribute(posS, 3));
-  const stelle = new THREE.Points(geoS, new THREE.PointsMaterial({ color: 0xffd8c8, size: 1.4, sizeAttenuation: false, fog: false, transparent: true, opacity: 0.55 }));
+  const stelle = PZ.natura.gl2() ? PZ.natura.stelle(posS, 0xffd8c8, 0.6) : new THREE.Points(geoS, new THREE.PointsMaterial({ color: 0xffd8c8, size: 1.4, sizeAttenuation: false, fog: false, transparent: true, opacity: 0.55 }));
   stelle.frustumCulled = false; scena.add(stelle);
 
   // ---------- Il mare e la scogliera del finale, nei colori del tramonto ----------
+  const terra = PZ.creaTerra(scena, { terra: [0x1c1810, 0x33301c, 0x4c4628, 0x6e6238], roccia: [0x2a1c20, 0x4a3636, 0x6e524a, 0x967060], sterrato: [0x3c2c24, 0x665040, 0x8a705a, 0xb09478], erba: [0x2a2814, 0x9a7a34], controluce: 0x5a3210 });
   const prima = scena.children.length;
-  const oceano = PZ.creaOceano(scena);
+  const oceano = PZ.creaOceano(scena, { luce: DIR_SOLE, luceCol: 0xffb45a, orizzonte: 0xe88a4c, cima: 0x5a3058, fondo: 0x2a1834, nebbia: 0xb8684e, densita: 0.0021, schiuma: 0xffd0a4, costa: terra.riva, forza: 0.75 });
   const mare = scena.children[prima];
-  if (mare && mare.material) { mare.material.color.setHex(0x3a2440); mare.material.specular.setHex(0xffa450); mare.material.shininess = 26; }
-  const terra = PZ.creaTerra(scena);
-  const tinta = function (mesh, colori, seme) { if (mesh && mesh.material && mesh.material.map) { const t = P1.texture(colori, 16, 1, 1, seme); mesh.material.map = t; mesh.material.needsUpdate = true; } };
-  tinta(terra.superfici[0], [0x2e2a1c, 0x3a3522, 0x47402a, 0x564d32], 4);           // erba secca
-  tinta(terra.superfici[1], [0x3e2e30, 0x4e3a3a, 0x624844, 0x7a5a50], 3);           // roccia calda
-  tinta(terra.superfici[2], [0x6a5444, 0x76604e, 0x846c58, 0x947a62], 5);           // sterrato
-  if (terra.lampione) terra.lampione.intensity = 0.7;                              // il lampione si è appena acceso
+  if (mare && mare.material && mare.material.specular) { mare.material.color.setHex(0x3a2440); mare.material.specular.setHex(0xffa450); mare.material.shininess = 26; }
+  if (terra.lampione) terra.lampione.intensity = 0.7;
+  { const q = [], r = P1.casuale(29); for (let i = 0; i < 150; i++) { const k = terra.percorso.getPointAt(r()), x = k.x + (r() - 0.5) * 13, z = k.z + (r() - 0.5) * 6; q.push(x, terra.quota(x, z) + 0.3 + r() * 3.2, z); } PZ.natura.lucciole(scena, q, 0xffb860, 0.035, 0.75); }   // pulviscolo dorato controluce
+                               // il lampione si è appena acceso
   scena.fog = new THREE.FogExp2(0xb8684e, 0.0021);
   scena.add(new THREE.HemisphereLight(0xffb27a, 0x3a2438, 1.15));
   const luceSole = new THREE.DirectionalLight(0xffa458, 2.1);
@@ -138,8 +139,8 @@ PZ.creaSfondoMenu = function (renderer) {
     camera.lookAt(davanti.x, yc + 9.6, davanti.z);
     cielo.position.copy(camera.position); stelle.position.copy(camera.position);
     sole.position.copy(camera.position).addScaledVector(DIR_SOLE, 780); sole.lookAt(camera.position);
-    alone1.material.opacity = 0.82 + 0.06 * Math.sin(M.t * 0.7);
-    oceano.aggiorna(M.t);
+    alone1.material.opacity = (0.82 + 0.06 * Math.sin(M.t * 0.7)) * KA;
+    oceano.aggiorna(M.t); PZ.natura.passo(M.t);
     const w = renderer.domElement.width, h = renderer.domElement.height;
     if (Math.abs(camera.aspect - w / h) > 1e-3) { camera.aspect = w / h; camera.updateProjectionMatrix(); }
     PZ.grafica.disegna(scena, camera, 'menu');
