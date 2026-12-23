@@ -51,6 +51,13 @@ PZ.arcade = (function () {
     if (PZ.online) PZ.online.invia(nome, v.m, v.f);                     // (fase 65) anche online
     return { id: v.id, posizione: L.indexOf(v) + 1, nuovo: true };
   };
+  // (fase 140) dal codice personale: il record torna nella classifica di QUESTO telefono (non online)
+  A.ricordaNick = function (n) { n = A.pulisci(n); if (n) scrivi(K_NICK, n); };
+  A.riporta = function (nome, metri) {
+    nome = A.pulisci(nome) || 'ANONIMO'; const L = A.classifica().filter(function (x) { return nome === 'ANONIMO' || x.n !== nome || x.m > metri; });
+    L.push({ id: 'cod' + Date.now().toString(36), n: nome, m: Math.floor(metri), f: 0, d: Date.now() }); L.sort(function (a, b) { return b.m - a.m || a.d - b.d; });
+    listaRiserva = L.slice(0, SALVATI); scrivi(K_CLASSIFICA, JSON.stringify(listaRiserva));
+  };
   // (fase 65) scrive la classifica: prima quella del dispositivo (subito), poi, se arriva, quella ONLINE di tutti
   let giro = 0;
   function riga(ol, nome, metri, tu, pos) {

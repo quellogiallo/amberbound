@@ -481,11 +481,15 @@
     });
     // (fase 139) CONTINUA: riprende la storia dalla strada o dalla scogliera. STORIA ricomincia dalla cameretta; il
     // salvataggio vecchio resta finché la corsa nuova non comincia davvero
-    const ripresa = PZ.salva.leggi(), cont = $('continua');
-    if (ripresa && PZ.creaCorsa) {
+    let ripresa = null; const cont = $('continua');
+    function aggiornaRipresa() {
+      ripresa = PZ.salva.leggi(); if (!ripresa || !PZ.creaCorsa) return;
       cont.style.display = ''; $('avvio').classList.add('ripresa');
       cont.querySelector('small').textContent = ripresa.tappa === 'finale' ? 'VERSO LA SCOGLIERA' : !ripresa.f ? 'DALLA STRADA' : ripresa.f + ' / ' + PZ.raccolta.obiettivo + ' FRAMMENTI';
       document.querySelector('#avvio .via:not(#continua)').textContent = '\u21ba STORIA DA CAPO';
+    }
+    aggiornaRipresa();
+    {
       cont.addEventListener('pointerdown', function (e) {
         e.preventDefault(); e.stopPropagation();
         if (stato.iniziato || performance.now() - tCarica < 500) return;
@@ -497,7 +501,7 @@
     }
     { const app = PZ.salva.dentroApp(), n = $('notaSalva');
       if (!PZ.salva.funziona()) n.textContent = 'QUESTO BROWSER NON SALVA I PROGRESSI: ESCI DALLA NAVIGAZIONE PRIVATA';
-      else if (app) n.textContent = 'SEI DENTRO ' + app + ': PER RITROVARE I PROGRESSI APRI IL GIOCO IN SAFARI O CHROME';
+      else if (app) n.textContent = 'SEI DENTRO ' + app + ': PER RITROVARE I PROGRESSI APRI IL GIOCO IN SAFARI O CHROME, O SALVA IL TUO CODICE';
       if (n.textContent) n.style.display = 'block'; }
     // (fase 58) dopo RIGIOCA (fine della storia): solo "TOCCA PER RICOMINCIARE"
     try { if (sessionStorage.getItem('ambra.rigioca')) { sessionStorage.removeItem('ambra.rigioca'); $('avvio').classList.add('rigioca'); document.querySelector('#avvio .via:not(#continua)').textContent = '\u25b6 TOCCA PER RICOMINCIARE'; } } catch (e) {}
@@ -535,6 +539,32 @@
     });
     $('classificaMenu').addEventListener('pointerdown', function (e) { e.stopPropagation(); });
     $('chiudiClassifica').addEventListener('pointerdown', function (e) { e.preventDefault(); e.stopPropagation(); PZ.audio.tocco(); $('classificaMenu').classList.remove('vis'); });
+    // ---------- (fase 140) CODICE PERSONALE (src/codice.js) ----------
+    const codMenu = $('codiceMenu'), codIn = $('codiceIn'), esito = function (t, bene) { const e = $('codiceEsito'); e.textContent = t; e.className = bene ? 'bene' : 'male'; };
+    function apriCodice() {
+      const c = PZ.codice.crea();
+      $('codiceMio').textContent = c || 'GIOCA UN PO\u2019 E QUI TROVERAI IL TUO CODICE'; codMenu.classList.toggle('vuoto', !c);
+      codIn.value = ''; esito('', true); codMenu.classList.add('vis');
+    }
+    function usaCodice(t) {
+      const r = PZ.codice.ripristina(t);
+      if (!r.ok) { PZ.audio.errore(); esito('CODICE NON VALIDO: CONTROLLA LE LETTERE', false); return; }
+      aggiornaRipresa(); aggiornaArcadeBtn(); apriCodice();
+      esito(r.righe.length ? 'RITROVATO \u2014 ' + r.righe.join(' \u00b7 ') : 'SU QUESTO TELEFONO HAI GIÀ TUTTO', true);
+    }
+    function copia(t, detto) {
+      const riserva = function () { const a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;opacity:0;font-size:16px;user-select:text;-webkit-user-select:text'; document.body.appendChild(a); a.focus(); a.select(); a.setSelectionRange(0, t.length); let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} a.remove(); esito(ok ? detto : 'NON RIESCO A COPIARE: FOTOGRAFA IL CODICE', ok); };
+      try { navigator.clipboard.writeText(t).then(function () { esito(detto, true); }, riserva); } catch (e) { riserva(); }
+    }
+    codMenu.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+    $('codiceBtn').addEventListener('pointerdown', function (e) { e.preventDefault(); e.stopPropagation(); if (stato.iniziato) return; PZ.audio.avvia(); PZ.audio.tocco(); apriCodice(); });
+    // (con "click": Safari lascia copiare solo da un tocco completo)
+    $('codiceCopia').addEventListener('click', function () { PZ.audio.tocco(); const c = PZ.codice.crea(); if (c) copia(c, 'CODICE COPIATO'); });
+    $('codiceLink').addEventListener('click', function () { PZ.audio.tocco(); const c = PZ.codice.crea(); if (c) copia(PZ.codice.link(c), 'LINK COPIATO: APRILO NELL\u2019ALTRO BROWSER'); });
+    $('codiceUsa').addEventListener('click', function () { PZ.audio.tocco(); codIn.blur(); usaCodice(codIn.value); });
+    $('codiceChiudi').addEventListener('click', function () { PZ.audio.tocco(); codIn.blur(); codMenu.classList.remove('vis'); });
+    ['keydown', 'keyup'].forEach(function (k) { codIn.addEventListener(k, function (e) { e.stopPropagation(); if (k === 'keydown' && e.key === 'Enter') { e.preventDefault(); codIn.blur(); usaCodice(codIn.value); } }); });
+    { const c = PZ.codice.dalLink(); if (c) { const v = setInterval(function () { if (!window.PZmenuVisto) return; clearInterval(v); setTimeout(function () { if (!stato.iniziato) usaCodice(c); }, 450); }, 100); } }   // aperto dal link: dopo TOCCA PER ENTRARE
     // pulsante di prova nella schermata iniziale: porta subito alla strada (si spegne in config.js, test)
     if (CONFIG.test && CONFIG.test.scorciatoiaStrada && PZ.creaCorsa) {
       const prova = $('provaStrada');
