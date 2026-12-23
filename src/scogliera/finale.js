@@ -477,7 +477,7 @@ PZ.creaFinale = function (o) {
   // (fase 16) finita la storia si sblocca la modalità arcade (resta sbloccata in questo browser)
   function sbloccaArcade() {
     if (!PZ.arcade || (PZ.arcade.attiva)) return;
-    PZ.arcade.sblocca();
+    PZ.arcade.sblocca(); PZ.salva.cancella();              // (fase 139) storia finita: niente più CONTINUA
     const n = document.getElementById('scSblocco'); if (n) n.classList.add('vis');
   }
   // (fase 58) RIGIOCA: si ricarica e la schermata iniziale mostra solo "TOCCA PER RICOMINCIARE" (serve un tocco per

@@ -455,6 +455,7 @@ PZ.creaCorsa = function (opz) {
   function cattura() {
     if (S.fase !== 'corsa' || PZ.raccolta.completata) return;
     if (ARC.attiva && S.cuori > 0) { salvaConCuore(); return; }      // (arcade) il CUORE D'AMBRA: la pietra lo respinge
+    salvaDaCapo();
     S.fase = 'morte'; S.tFase = 0; S.jumpLampo = false;
     spegniLento(); manata.ferma();                       // il potere si interrompe, la manata sparisce
     salvia.ferma(); frammenti.solleva(0); S.hVolo = 0; aggiornaVoloHud(); PZ.avvisi.chiudi(false);
@@ -867,6 +868,7 @@ PZ.creaCorsa = function (opz) {
     }
 
     if (S.fase !== 'corsa') return;                    // raccolta completata: da qui pensa passoFinale
+    if ((tSalva += dt) > 2) salvaStoria();             // (fase 139)
     // in volo (e un attimo dopo l'atterraggio) niente urti: auto, transenne, sagome e la manata passano sotto
     const h = salvia.protetto() ? null : traffico.controlla(S.x, 0.27, 0.86, quota);
     if (h) { if (S.furia > 0) sfonda(h); else if (S.invul > 0 || S.avvisoProtegge) traffico.urta(h, S.x, S.vel); else urto(h); }
@@ -1082,6 +1084,7 @@ PZ.creaCorsa = function (opz) {
     completaRaccolta(true);
   }
   function completaRaccolta(dopoFuga) {
+    salvaStoria('finale');                                 // (fase 139) da qui CONTINUA riporta alla scogliera
     S.fase = 'finale'; S.tFase = 0;
     if (!dopoFuga) {
       COL.ferma(4);                                        // (fase 28) verso la scogliera la canzone sfuma
@@ -1167,10 +1170,28 @@ PZ.creaCorsa = function (opz) {
     aggiornaHud(true);
   }
   // dopo la scena iniziale: il demone resta dov'era, e lo specchietto lo mostra subito alle spalle del ragazzo
-  function iniziaCorsa() { preparaCorsa(demone.gruppo.position.z, 0, true); S.rampa = 1.2; specchietto.mostra(3.2); }
+  // ---------- (fase 139) Salvataggio della storia (src/salva.js) ----------
+  let tSalva = 0;
+  function salvaStoria(tappa) {
+    if (rodando || ARC.attiva || !S.attiva) return;
+    if (tappa !== 'finale' && S.fase !== 'corsa' && S.fase !== 'tombino') return;
+    tSalva = 0; PZ.salva.scrivi({ tappa: tappa || 'strada', f: PZ.raccolta.conteggio, m: S.metri, t: S.t, tu: tombino.strada.usato });
+  }
+  // preso dal demone (o ricominciato): zero frammenti, ma si è già in strada
+  function salvaDaCapo() { if (!rodando && !ARC.attiva && S.attiva) PZ.salva.scrivi({ tappa: 'strada' }); }
+  // CONTINUA: la corsa riparte con gli stessi frammenti e metri, il demone alla distanza iniziale e un attimo di respiro
+  function riprendi(d) {
+    riavvia();
+    if (d.tappa === 'finale') { PZ.raccolta.imposta(PZ.raccolta.obiettivo - 1); PZ.raccolta.conta('ripresa'); return; }
+    PZ.raccolta.imposta(d.f); S.metri = d.m; S.t = d.t; S.invul = d.f || d.m ? 2.5 : 0; S.rampa = 1.2;
+    if (d.tu) tombino.strada.usato = true;
+    salvia.reset(); aggiornaAmbra(false); aggiornaHud(true); salvaStoria();
+  }
+  window.addEventListener('pagehide', function () { salvaStoria(); });
+  function iniziaCorsa() { preparaCorsa(demone.gruppo.position.z, 0, true); S.rampa = 1.2; specchietto.mostra(3.2); salvaDaCapo(); }
   function riavvia() {
     citta.sistema(); specchietto.nascondi();
-    preparaCorsa(CFG.demone.distanzaIniziale, 0);
+    preparaCorsa(CFG.demone.distanzaIniziale, 0); salvaDaCapo();
     passo(0);
   }
   function avviaIntro() {
@@ -1285,13 +1306,13 @@ PZ.creaCorsa = function (opz) {
     rodando = false;
   }
   let rodato = false;
-  function avvia(conIntro) {
+  function avvia(conIntro, ripresa) {
     preparaRagazze();
     ui.corsa.style.display = 'block';
     stage.classList.add('inStrada');
     if (!rodato) { rodato = true; const t0 = performance.now(); try { rodaggio(); } catch (e) { console.warn(e); } rodando = false; S.msRodaggio = Math.round(performance.now() - t0); }
     S.attiva = true;
-    if (conIntro && CFG.intro !== false) avviaIntro(); else riavvia();
+    if (ripresa) riprendi(ripresa); else if (conIntro && CFG.intro !== false) avviaIntro(); else riavvia();
     // (fase 17) inizio della modalità arcade: il banner che spiega i due poteri (la corsa è in pausa finché non si tocca)
     if (ARC.attiva) PZ.avvisi.mostra('arcade', true);
     disegna();
@@ -1335,9 +1356,9 @@ PZ.creaCorsa = function (opz) {
   pulsante('riavvia', function () { if (PZ.audio.tocco) PZ.audio.tocco(); pausa(true); });
   pulsante('pausaContinua', function () { pausa(false); if (PZ.audio.tocco) PZ.audio.tocco(); });
   pulsante('pausaRicomincia', function () { pausa(false); if (PZ.audio.tocco) PZ.audio.tocco(); if (S.fase === 'intro') avviaIntro(); else riavvia(); });
-  pulsante('pausaMenu', function () { location.href = location.pathname; });
+  pulsante('pausaMenu', function () { salvaStoria(); location.href = location.pathname; });
   $('pausa').addEventListener('pointerdown', function (e) { e.stopPropagation(); });
-  document.addEventListener('visibilitychange', function () { if (document.hidden) pausa(true); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { salvaStoria(); pausa(true); } });
   pulsante('riprova', function () { if (PZ.audio.tocco) PZ.audio.tocco(); salvaCorsa(); riavvia(); });
   pulsante('salvaNick', function () { if (PZ.audio.tocco) PZ.audio.tocco(); salvaCorsa(); });
   pulsante('arcMenu', function () { if (PZ.audio.tocco) PZ.audio.tocco(); salvaCorsa(); location.href = location.pathname; });

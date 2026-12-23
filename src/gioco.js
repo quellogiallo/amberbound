@@ -362,7 +362,7 @@
       }
       setTimeout(prossimo, 450);                                     // prima appare la frase, poi si lavora
     }
-    function vaiInStrada(test, arcade) {
+    function vaiInStrada(test, arcade, ripresa) {
       if (stato.versoStrada) return;
       if (PZ.audio.fermaCarillon) PZ.audio.fermaCarillon(1);
       fermaMusicaStanza();
@@ -374,7 +374,7 @@
       pass.style.display = 'flex'; void pass.offsetWidth; pass.classList.add('visibile');
       dopo(test ? 350 : 900, function () {
         stato.uscito = true;
-        try { corsa = corsa || PZ.creaCorsa({ renderer: renderer, stage: stage }); corsa.avvia(!arcade); }
+        try { corsa = corsa || PZ.creaCorsa({ renderer: renderer, stage: stage }); corsa.avvia(!arcade, ripresa); }
         catch (e) { errore(e.message + '\n' + (e.stack || '')); return; }
         dopo(test ? 150 : 600, function () {
           pass.classList.remove('visibile'); PZ.passaggio.verso(0, 1.7, 1);
@@ -462,7 +462,7 @@
     function fermaMusicaStanza() { stanzaMus.fuori = true; }
     function avvia(e) {
       if (stato.iniziato) return;
-      stato.iniziato = true; PZ.audio.avvia(); $('avvio').style.display = 'none';
+      stato.iniziato = true; PZ.audio.avvia(); $('avvio').style.display = 'none'; PZ.salva.persisti();
       if (PZ.audio.menu) PZ.audio.menu.ferma(2);          // (fase 89) la musica del menu sfuma
       if (vuoleStrada()) { vaiInStrada(true); return; }
       caricamento(function () {
@@ -479,8 +479,28 @@
       if (!$('avvio').classList.contains('rigioca') && !(e.target.closest && e.target.closest('.via'))) return;
       avvia(e);
     });
+    // (fase 139) CONTINUA: riprende la storia dalla strada o dalla scogliera. STORIA ricomincia dalla cameretta; il
+    // salvataggio vecchio resta finché la corsa nuova non comincia davvero
+    const ripresa = PZ.salva.leggi(), cont = $('continua');
+    if (ripresa && PZ.creaCorsa) {
+      cont.style.display = ''; $('avvio').classList.add('ripresa');
+      cont.querySelector('small').textContent = ripresa.tappa === 'finale' ? 'VERSO LA SCOGLIERA' : !ripresa.f ? 'DALLA STRADA' : ripresa.f + ' / ' + PZ.raccolta.obiettivo + ' FRAMMENTI';
+      document.querySelector('#avvio .via:not(#continua)').textContent = '\u21ba STORIA DA CAPO';
+      cont.addEventListener('pointerdown', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        if (stato.iniziato || performance.now() - tCarica < 500) return;
+        stato.iniziato = true; PZ.audio.avvia(); PZ.audio.tocco(); $('avvio').style.display = 'none';
+        if (PZ.audio.menu) PZ.audio.menu.ferma(2);
+        PZ.salva.persisti();
+        caricamento(function () { vaiInStrada(true, false, ripresa); });
+      });
+    }
+    { const app = PZ.salva.dentroApp(), n = $('notaSalva');
+      if (!PZ.salva.funziona()) n.textContent = 'QUESTO BROWSER NON SALVA I PROGRESSI: ESCI DALLA NAVIGAZIONE PRIVATA';
+      else if (app) n.textContent = 'SEI DENTRO ' + app + ': PER RITROVARE I PROGRESSI APRI IL GIOCO IN SAFARI O CHROME';
+      if (n.textContent) n.style.display = 'block'; }
     // (fase 58) dopo RIGIOCA (fine della storia): solo "TOCCA PER RICOMINCIARE"
-    try { if (sessionStorage.getItem('ambra.rigioca')) { sessionStorage.removeItem('ambra.rigioca'); $('avvio').classList.add('rigioca'); document.querySelector('#avvio .via').textContent = '\u25b6 TOCCA PER RICOMINCIARE'; } } catch (e) {}
+    try { if (sessionStorage.getItem('ambra.rigioca')) { sessionStorage.removeItem('ambra.rigioca'); $('avvio').classList.add('rigioca'); document.querySelector('#avvio .via:not(#continua)').textContent = '\u25b6 TOCCA PER RICOMINCIARE'; } } catch (e) {}
 
     // ---------- (fase 16) MODALITÀ ARCADE: pulsante con il lucchetto, classifica ----------
     // Bloccata finché non si finisce la storia (src/strada/arcade.js). Toccandola bloccata trema e dice perché.
