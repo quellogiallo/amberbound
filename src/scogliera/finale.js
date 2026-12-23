@@ -474,12 +474,7 @@ PZ.creaFinale = function (o) {
   window.addEventListener('keydown', function (e) { if (F.fase === 'pietra' || F.fase === 'data') { tasti[e.code] = true; if (/Arrow/.test(e.code)) e.preventDefault(); } });
   window.addEventListener('keyup', function (e) { tasti[e.code] = false; });
   // RIGIOCA: si ricomincia dalla cameretta (la pagina senza gli indirizzi di prova come #strada)
-  // (fase 16) finita la storia si sblocca la modalità arcade (resta sbloccata in questo browser)
-  function sbloccaArcade() {
-    if (!PZ.arcade || (PZ.arcade.attiva)) return;
-    PZ.arcade.sblocca(); PZ.salva.cancella();              // (fase 139) storia finita: niente più CONTINUA
-    const n = document.getElementById('scSblocco'); if (n) n.classList.add('vis');
-  }
+  function storiaFinita() { if (!PZ.arcade || !PZ.arcade.attiva) PZ.salva.cancella(); }   // (fase 139) niente più CONTINUA
   // (fase 58) RIGIOCA: si ricarica e la schermata iniziale mostra solo "TOCCA PER RICOMINCIARE" (serve un tocco per
   // l'audio); TORNA AL MENU: la schermata iniziale normale
   $('scRicomincia').addEventListener('click', function () { if (PZ.audio.tocco) PZ.audio.tocco(); try { sessionStorage.setItem('ambra.rigioca', '1'); } catch (e) {} location.href = location.pathname; });
@@ -624,7 +619,7 @@ PZ.creaFinale = function (o) {
       }
     } else if (F.fase === 'campanile') {                   // nero; i rintocchi; poi la schermata finale
       nero(1);
-      if (F.t >= DUR.campanile) { cambia('fine'); ui.fine.classList.add('vis'); sbloccaArcade(); }
+      if (F.t >= DUR.campanile) { cambia('fine'); ui.fine.classList.add('vis'); storiaFinita(); }
     } else if (F.fase === 'data') {                        // la pietra si ferma con la data dritta verso di lui
       occhi();
       F.q.copy(F.qDa).slerp(qData, morbida(0, 1.4, F.t));
@@ -647,7 +642,7 @@ PZ.creaFinale = function (o) {
     } else if (F.fase === 'nero') {
       aTerra(1, 1); largo(1); pietra.brilla(0.9, F.tt);
       nero(morbida(0, DUR.nero, F.t));
-      if (F.t >= DUR.nero + 0.8) { cambia('fine'); ui.fine.classList.add('vis'); sbloccaArcade(); }
+      if (F.t >= DUR.nero + 0.8) { cambia('fine'); ui.fine.classList.add('vis'); storiaFinita(); }
     }
   }
   // (fase 36) quanti secondi mancano, più o meno, a quando si legge la data (lì la musica si interrompe)

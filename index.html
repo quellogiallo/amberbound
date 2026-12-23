@@ -267,7 +267,6 @@
   #avvio.scena { background: linear-gradient(to bottom, rgba(14, 7, 18, .86) 0%, rgba(14, 7, 18, .74) 40%, rgba(14, 7, 18, .5) 62%, rgba(14, 7, 18, .12) 80%, rgba(14, 7, 18, 0) 90%); }
   #avvio.scena p { color: #d8ccc4; text-shadow: 0 .08em .25em #000, 0 0 .6em rgba(0, 0, 0, .8); }
   #avvio.scena p.sottotitolo { text-shadow: .06em .06em 0 #000, 0 0 .6em rgba(0, 0, 0, .9); }
-  #avvio.scena #arcadeNota { text-shadow: 0 .08em .25em #000, 0 0 .5em #000; }
   #stage.menuScena #inv, #stage.menuScena #aiuto, #stage.menuScena #didascalia, #stage.menuScena #btn { visibility: hidden; }
   /* (fase 89) TOCCA PER ENTRARE: dopo il caricamento, prima del menu (la musica può partire solo da un tocco) */
   #tocca { position: absolute; inset: 0; z-index: 10; display: none; flex-direction: column; align-items: center; justify-content: center; gap: .8em; background: #000; cursor: pointer; touch-action: none; }
@@ -294,7 +293,7 @@
      così anche gli angoli tagliati hanno il bordo), superficie graffiata, scritta monospazio pesante con un'ombra
      sfasata nera e rossa (stampa rovinata), un dettaglio rosso sui pulsanti principali. Premuti: si abbassano e si
      accendono. Ogni tanto il bordo sfarfalla appena (solo il colore: non costa niente al telefono). */
-  #btn, #scInteragisci, #chiudiTel, #ricomincia, #riavvia, .freccia, #salta, #saltaIntro, #riprova, #scRicomincia, #provaStrada, #avvio .via, #arcadeBtn, #classificaBtn, #salvaNick, #arcMenu, #chiudiClassifica, .tastoCod, .potereScelta, #scendi, #sottoAgisci, #sottoPausa {
+  #btn, #scInteragisci, #chiudiTel, #ricomincia, #riavvia, .freccia, #salta, #saltaIntro, #riprova, #scRicomincia, #provaStrada, #avvio .via, #arcadeBtn, #classificaBtn, #salvaNick, #arcMenu, #chiudiClassifica, .potereScelta, #scendi, #sottoAgisci, #sottoPausa {
     --taglio: .55em;
     isolation: isolate; border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
     background: #e3d21c; color: #f2e41c !important;
@@ -304,7 +303,7 @@
     animation: sfarfalla 5.3s steps(1) infinite !important;
     -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; cursor: pointer;
   }
-  #btn::before, #scInteragisci::before, #chiudiTel::before, #ricomincia::before, #riavvia::before, .freccia::before, #salta::before, #saltaIntro::before, #riprova::before, #scRicomincia::before, #provaStrada::before, #avvio .via::before, #arcadeBtn::before, #classificaBtn::before, #salvaNick::before, #arcMenu::before, #chiudiClassifica::before, .tastoCod::before, .potereScelta::before, #scendi::before, #sottoAgisci::before, #sottoPausa::before {
+  #btn::before, #scInteragisci::before, #chiudiTel::before, #ricomincia::before, #riavvia::before, .freccia::before, #salta::before, #saltaIntro::before, #riprova::before, #scRicomincia::before, #provaStrada::before, #avvio .via::before, #arcadeBtn::before, #classificaBtn::before, #salvaNick::before, #arcMenu::before, #chiudiClassifica::before, .potereScelta::before, #scendi::before, #sottoAgisci::before, #sottoPausa::before {
     content: ""; position: absolute; inset: .17em; z-index: -1;
     clip-path: polygon(calc(var(--taglio) - .1em) 0, calc(100% - var(--taglio) + .1em) 0, 100% calc(var(--taglio) - .1em), 100% calc(100% - var(--taglio) + .1em), calc(100% - var(--taglio) + .1em) 100%, calc(var(--taglio) - .1em) 100%, 0 calc(100% - var(--taglio) + .1em), 0 calc(var(--taglio) - .1em));
     background:
@@ -315,7 +314,7 @@
   }
   #tel #chiudiTel, #fine #ricomincia { background: #e3d21c; color: #f2e41c; }
   /* (quelli che non sono già posizionati: serve per il livello nero interno) */
-  #chiudiTel, #ricomincia, #riavvia, #riprova, #scRicomincia, #provaStrada, #avvio .via, #arcadeBtn, #classificaBtn, #salvaNick, #arcMenu, #chiudiClassifica, .tastoCod, .potereScelta { position: relative; }
+  #chiudiTel, #ricomincia, #riavvia, #riprova, #scRicomincia, #provaStrada, #avvio .via, #arcadeBtn, #classificaBtn, #salvaNick, #arcMenu, #chiudiClassifica, .potereScelta { position: relative; }
   /* principali (RIPROVA, RIGIOCA, INTERAGISCI): più grandi, con il segno rosso nell'angolo */
   #riprova::after, #scRicomincia::after, #btn::after, #scInteragisci::after { content: ""; position: absolute; left: .55em; top: .5em; width: .42em; height: .42em; background: #b3101a; box-shadow: .62em 0 0 -.1em #6a0810; }
   #riprova, #scRicomincia { --taglio: .9em; padding: .95em 2.4em !important; font-size: 1.25em !important; letter-spacing: .26em; }
@@ -328,9 +327,9 @@
   #provaStrada { color: #c9bb3a !important; }
   #chiudiTel, #ricomincia { padding: .75em !important; }
   /* premuto: scende, il fondo si accende di giallo scuro */
-  #btn:active, #scInteragisci:active, #chiudiTel:active, #ricomincia:active, #riavvia:active, .freccia:active, #saltaIntro:active, #riprova:active, #scRicomincia:active, #provaStrada:active, #avvio .via:active, #arcadeBtn:active, #classificaBtn:active, #salvaNick:active, #arcMenu:active, #chiudiClassifica:active, .tastoCod:active, .potereScelta:active { transform: translate(.06em, .12em) scale(.96); background: #fff35a !important; animation: none !important; }
+  #btn:active, #scInteragisci:active, #chiudiTel:active, #ricomincia:active, #riavvia:active, .freccia:active, #saltaIntro:active, #riprova:active, #scRicomincia:active, #provaStrada:active, #avvio .via:active, #arcadeBtn:active, #classificaBtn:active, #salvaNick:active, #arcMenu:active, #chiudiClassifica:active, .potereScelta:active { transform: translate(.06em, .12em) scale(.96); background: #fff35a !important; animation: none !important; }
   #salta:active { transform: translateX(-50%) translate(.06em, .12em) scale(.96); background: #fff35a !important; animation: none !important; }
-  #btn:active::before, #scInteragisci:active::before, #chiudiTel:active::before, #ricomincia:active::before, #riavvia:active::before, .freccia:active::before, #salta:active::before, #saltaIntro:active::before, #riprova:active::before, #scRicomincia:active::before, #provaStrada:active::before, #avvio .via:active::before, #arcadeBtn:active::before, #classificaBtn:active::before, #salvaNick:active::before, #arcMenu:active::before, #chiudiClassifica:active::before, .tastoCod:active::before, .potereScelta:active::before { background-color: #3a3200; }
+  #btn:active::before, #scInteragisci:active::before, #chiudiTel:active::before, #ricomincia:active::before, #riavvia:active::before, .freccia:active::before, #salta:active::before, #saltaIntro:active::before, #riprova:active::before, #scRicomincia:active::before, #provaStrada:active::before, #avvio .via:active::before, #arcadeBtn:active::before, #classificaBtn:active::before, #salvaNick:active::before, #arcMenu:active::before, #chiudiClassifica:active::before, .potereScelta:active::before { background-color: #3a3200; }
   /* SALTA acceso (è il momento di saltare): pieno giallo, scritta nera: si vede al volo */
   #salta.pronto { background: #fff35a !important; color: #0a0800 !important; text-shadow: none; animation: none !important; }
   #salta.pronto::before { background: #f2e41c; }
@@ -418,16 +417,7 @@
   #avvio.ripresa > p:not(.sottotitolo) { display: none; }   /* chi continua sa già giocare: più spazio ai tasti */
   #notaSalva { display: none; max-width: 24em; margin-top: .2em; font: bold .62em/1.5 monospace; letter-spacing: .06em; color: #f0c9a0; text-shadow: 0 .08em .25em #000, 0 0 .5em #000; }
   #arcadeBtn { padding: .8em 1.4em; font-size: 1em; display: flex; align-items: center; gap: .6em; }
-  #arcadeBtn.bloccato { background: #6b6420 !important; color: #8f8a5a !important; animation: none !important; }
-  #arcadeBtn.bloccato.no { animation: arcNo .4s steps(6) 1 !important; }
   @keyframes arcNo { 0%, 100% { transform: none; } 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); } }
-  /* il lucchetto (disegnato: archetto + corpo con la serratura) */
-  .lucchetto { position: relative; display: inline-block; width: .85em; height: .7em; margin-top: .45em; background: #c8b23a; border-radius: .1em; }
-  .lucchetto::before { content: ""; position: absolute; left: .14em; top: -.48em; width: .45em; height: .55em; border: .12em solid #c8b23a; border-bottom: 0; border-radius: .3em .3em 0 0; box-sizing: border-box; }
-  .lucchetto::after { content: ""; position: absolute; left: .35em; top: .2em; width: .15em; height: .28em; background: #070604; border-radius: .08em; }
-  #arcadeBtn:not(.bloccato) .lucchetto { display: none; }
-  #arcadeNota { min-height: 1.2em; color: #c2487c; font-size: .8em; letter-spacing: .08em; opacity: 0; transition: opacity .3s; }
-  #arcadeNota.vis { opacity: 1; }
   #classificaBtn { --taglio: .4em; font-size: .72em !important; padding: .55em .9em !important; display: none; }
   #classificaBtn::before { inset: .14em; }
   #classificaBtn.vis { display: block; }
@@ -436,26 +426,10 @@
   #classificaMenu.vis { display: flex; }
   #classificaMenu h2 { margin: 0; font-family: 'Drunk', monospace; font-weight: normal; font-size: 2em; color: #ffd21f; letter-spacing: .1em; text-shadow: .05em .05em 0 #000; }
   #chiudiClassifica { padding: .7em 1.6em; }
-  /* (fase 142) solo per chi non ha ancora finito la storia */
+  /* (fase 144) solo per chi non ha ancora un record */
   #classificaInvito { display: none; margin: .2em 0; max-width: 16em; text-align: center; color: #ffd21f; font: normal 1.25em/1.3 'OcchiAddossoTesto', monospace; letter-spacing: .08em; }
   #classificaInvito.vis { display: block; }
-  /* (fase 140) codice personale */
   .riga { display: flex; gap: .7em; align-items: center; justify-content: center; }
-  .tastoCod { --taglio: .4em; font-size: .72em !important; padding: .75em .95em !important; }
-  .tastoCod::before { inset: .14em !important; }
-  #avvio #codiceBtn { padding: .55em .9em !important; animation: none !important; }
-  #codiceMenu { position: absolute; inset: 0; z-index: 10; display: none; flex-direction: column; align-items: center; justify-content: center; gap: .85em; background: rgba(8, 4, 10, .97); color: #b3a796; padding: 1.2em; text-align: center; overflow: auto; touch-action: auto; }
-  #codiceMenu.vis { display: flex; }
-  #codiceMenu h2 { margin: 0; font: normal 2.6em 'OcchiAddosso', monospace; color: #ffd21f; letter-spacing: .06em; text-shadow: .05em .05em 0 #000; }
-  #codiceMenu h3 { margin: .9em 0 0; font: bold .8em monospace; letter-spacing: .12em; color: #ffd21f; }
-  #codiceMenu p { margin: 0; max-width: 25em; font: .74em/1.5 monospace; }
-  #codiceMio { max-width: 13.2em; padding: .6em .7em; border: .12em solid #7d6a3a; background: #070604; color: #f2e41c; font: bold 1.12em/1.5 monospace; letter-spacing: .08em; user-select: all; -webkit-user-select: all; }
-  #codiceMenu.vuoto #codiceMio { font-size: .8em; color: #8c7f6e; max-width: 20em; user-select: none; -webkit-user-select: none; }
-  #codiceMenu.vuoto #codiceCopia, #codiceMenu.vuoto #codiceLink { display: none; }
-  #codiceIn { width: 12em; min-width: 0; padding: .6em; background: #070604; border: .15em solid #e3d21c; color: #f2e41c; font: bold max(16px, .85em) monospace; letter-spacing: .06em; text-transform: uppercase; border-radius: 0; outline: none; user-select: text; -webkit-user-select: text; }
-  #codiceIn::placeholder { color: #7d7740; }
-  #codiceEsito { min-height: 2.6em; max-width: 25em; font: bold .74em/1.45 monospace; letter-spacing: .05em; }
-  #codiceEsito.bene { color: #8fe06a; } #codiceEsito.male { color: #ff6a55; }
   .classifica { list-style: none; margin: 0; padding: 0; width: 100%; max-width: 19em; font: bold .8em/1.55 monospace; color: #b3a796; counter-reset: pos; }
   .classifica li { display: flex; gap: .6em; padding: .05em .4em; counter-increment: pos; }
   .classifica li::before { content: counter(pos) "."; width: 1.8em; text-align: right; color: #6e6658; }
@@ -511,8 +485,6 @@
   #salvaNick { --taglio: .4em; font-size: .78em !important; padding: .55em .8em !important; }
   #corsa.arcade #riprova { margin-top: .2em; padding: .75em 2em !important; font-size: 1.05em !important; }
   #corsa.arcade #morte p { margin: 0; font-size: .8em; }
-  #scSblocco { color: #c2487c !important; font-size: .75em !important; letter-spacing: .15em !important; display: none; margin: -.8em 0 1.4em !important; opacity: 1 !important; }
-  #scSblocco.vis { display: block; }
 
   /* (fase 124) OCCHI ADDOSSO: menu (titolo e frasi), caricamenti, classifica del menu, finale della scogliera */
   #avvio h1.titolo { font-family: 'OcchiAddosso', monospace !important; font-size: 4.2em; letter-spacing: .05em; margin: 0; line-height: 1;
@@ -542,7 +514,7 @@
 <!-- (fase 74) CARICAMENTO: mentre il browser scarica il gioco, una piccola pietra d'ambra gira e sopra c'è la percentuale.
      La percentuale conta i file del gioco già arrivati (data-file = quanti sono: aggiornalo se aggiungi un <script>);
      quando la pagina è pronta arriva a 100% e la schermata sfuma. È tutta qui: non dipende da nient'altro del gioco. -->
-<div id="ambraCarica" data-file="61">
+<div id="ambraCarica" data-file="60">
   <b id="ambraCaricaT">AMBERBOUND</b>
   <b id="ambraCaricaN">0%</b>
   <canvas id="ambraPietra" width="300" height="230" aria-hidden="true"></canvas>
@@ -715,7 +687,7 @@
   <div id="scogliera"><div id="scNero"></div>
     <div id="scAiuto">Trascina per girare la pietra<br><small>(PC: mouse, frecce o W A S D)</small></div>
     <button id="scInteragisci">INTERAGISCI</button>
-    <div id="scFine"><h1>AMBRA</h1><p id="scSblocco">MODALITA ARCADE SBLOCCATA &middot; LA TROVI NEL MENU</p><button id="scRicomincia">RIGIOCA</button><button id="scMenu">TORNA AL MENU</button></div></div>
+    <div id="scFine"><h1>AMBRA</h1><button id="scRicomincia">RIGIOCA</button><button id="scMenu">TORNA AL MENU</button></div></div>
   <div id="specchio" class="ui"><small>DIETRO DI TE</small></div>
   <div id="velo" class="ui"></div>
   <div id="lento" class="ui"></div>
@@ -733,20 +705,11 @@
   <div id="avvio"><h1 class="titolo">AMBERBOUND</h1><p class="sottotitolo">il legame d'Ambra</p><p>Una cameretta. Una ragazza a terra.<br>Una pietra che brilla.</p>
     <p style="color:#b3a796">Muoviti trascinando il dito sul lato sinistro dello schermo.<br>Vicino a un oggetto compare il pulsante <b style="color:#b08e34">INTERAGISCI</b>.<br><small>(PC: WASD o frecce, E o Spazio)</small></p>
     <div class="scelte"><div class="via" id="continua" style="display:none">&#9654; CONTINUA<small></small></div><div class="via">&#9654; STORIA</div>
-      <button id="arcadeBtn" class="bloccato"><span class="lucchetto"></span>&#8734; ARCADE</button>
-      <div id="arcadeNota">FINISCI LA STORIA PER SBLOCCARLA</div>
-      <div class="riga"><button id="classificaBtn">CLASSIFICA</button><button id="codiceBtn" class="tastoCod">CODICE</button></div><div id="notaSalva"></div></div>
+      <button id="arcadeBtn">&#8734; ARCADE</button>
+      <div class="riga"><button id="classificaBtn">CLASSIFICA</button></div><div id="notaSalva"></div></div>
     <button id="provaStrada">PROVA LA STRADA (test)</button></div>
   <div id="tocca"><b>TOCCA PER ENTRARE</b><small>(PC: un tasto o un clic)</small></div>
-  <div id="classificaMenu"><h2>CLASSIFICA</h2><ol id="classificaLista" class="classifica"></ol><p id="classificaInvito">FINISCI LA STORIA PER ENTRARE IN CLASSIFICA</p><button id="chiudiClassifica">CHIUDI</button></div>
-  <div id="codiceMenu"><h2>IL TUO CODICE</h2>
-    <p>Contiene i tuoi progressi di adesso. Copialo o fotografalo: ti serve per ritrovarli in un altro browser o telefono.</p>
-    <div id="codiceMio"></div>
-    <div class="riga"><button id="codiceCopia" class="tastoCod">COPIA CODICE</button><button id="codiceLink" class="tastoCod">COPIA LINK</button></div>
-    <h3>HAI GI&Agrave; UN CODICE?</h3>
-    <div class="riga"><input id="codiceIn" type="text" maxlength="120" placeholder="INCOLLALO QUI" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done"><button id="codiceUsa" class="tastoCod">USA</button></div>
-    <div id="codiceEsito" role="status"></div>
-    <button id="codiceChiudi" class="tastoCod">CHIUDI</button></div>
+  <div id="classificaMenu"><h2>CLASSIFICA</h2><ol id="classificaLista" class="classifica"></ol><p id="classificaInvito">GIOCA ALLA MODALIT&Agrave; ARCADE PER ENTRARE IN CLASSIFICA</p><button id="chiudiClassifica">CHIUDI</button></div>
 </div>
 <div id="errore"></div>
 
@@ -754,64 +717,63 @@
 <script>try { document.fonts.load('1em OcchiAddossoUrlo'); } catch (e) {}   // scarica subito il font delle scritte grandi</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>window.THREE || document.write('<script src="vendor/three.min.js"><\/script>');</script>
-<script src="src/config.js?v=144"></script>
-<script src="src/ps1.js?v=144"></script><script src="src/grafica.js?v=144"></script>
-<script src="src/ombre.js?v=144"></script>
-<script src="src/strada/fluido.js?v=144"></script>
-<script src="src/natura.js?v=144"></script>
-<script src="src/salva.js?v=144"></script>
-<script src="src/codice.js?v=144"></script>
-<script src="src/luna.js?v=144"></script>
-<script src="src/audio.js?v=144"></script>
-<script src="src/materiali.js?v=144"></script>
-<script src="src/personaggi/sartoria.js?v=144"></script>
-<script src="src/felpa.js?v=144"></script>
-<script src="src/personaggi/ragazzo.js?v=144"></script>
-<script src="src/personaggi/bici.js?v=144"></script>
-<script src="src/personaggi/pietra.js?v=144"></script>
-<script src="src/personaggi/ragazza.js?v=144"></script>
-<script src="src/stanza.js?v=144"></script>
-<script src="src/esamina.js?v=144"></script>
-<script src="src/giocatore.js?v=144"></script>
-<script src="src/strada/strumenti.js?v=144"></script>
-<script src="src/strada/unisci.js?v=144"></script>
-<script src="src/strada/texture.js?v=144"></script>
-<script src="src/strada/vetrine.js?v=144"></script>
-<script src="src/strada/auto.js?v=144"></script>
-<script src="src/strada/citta.js?v=144"></script>
-<script src="src/strada/demone.js?v=144"></script>
-<script src="src/strada/transenne.js?v=144"></script>
-<script src="src/strada/difficolta.js?v=144"></script>
-<script src="src/strada/frammenti.js?v=144"></script>
-<script src="src/strada/orologio.js?v=144"></script>
-<script src="src/strada/salvia.js?v=144"></script>
-<script src="src/strada/avvisi.js?v=144"></script>
-<script src="src/strada/arcade.js?v=144"></script>
-<script src="src/strada/online.js?v=144"></script>
-<script src="src/strada/scogliera.js?v=144"></script>
-<script src="src/strada/traffico.js?v=144"></script>
-<script src="src/strada/apparizioni.js?v=144"></script>
-<script src="src/strada/ciclista.js?v=144"></script>
-<script src="src/strada/atmosfera.js?v=144"></script>
-<script src="src/strada/luce.js?v=144"></script>
-<script src="src/strada/eventi.js?v=144"></script>
-<script src="src/strada/paranoia.js?v=144"></script>
-<script src="src/strada/presenza.js?v=144"></script>
-<script src="src/strada/sciogli.js?v=144"></script>
-<script src="src/strada/inseguimento.js?v=144"></script>
-<script src="src/strada/manata.js?v=144"></script>
-<script src="src/strada/fuga.js?v=144"></script>
-<script src="src/strada/intro.js?v=144"></script>
-<script src="src/strada/umido.js?v=144"></script>
-<script src="src/strada/tombino.js?v=144"></script>
-<script src="src/strada/regia.js?v=144"></script>
-<script src="src/strada/corsa.js?v=144"></script>
-<script src="src/scogliera/terra.js?v=144"></script>
-<script src="src/scogliera/oceano.js?v=144"></script>
-<script src="src/scogliera/luci.js?v=144"></script>
-<script src="src/scogliera/cielo.js?v=144"></script>
-<script src="src/scogliera/finale.js?v=144"></script>
-<script src="src/menu.js?v=144"></script>
-<script src="src/gioco.js?v=144"></script>
+<script src="src/config.js?v=145"></script>
+<script src="src/ps1.js?v=145"></script><script src="src/grafica.js?v=145"></script>
+<script src="src/ombre.js?v=145"></script>
+<script src="src/strada/fluido.js?v=145"></script>
+<script src="src/natura.js?v=145"></script>
+<script src="src/salva.js?v=145"></script>
+<script src="src/luna.js?v=145"></script>
+<script src="src/audio.js?v=145"></script>
+<script src="src/materiali.js?v=145"></script>
+<script src="src/personaggi/sartoria.js?v=145"></script>
+<script src="src/felpa.js?v=145"></script>
+<script src="src/personaggi/ragazzo.js?v=145"></script>
+<script src="src/personaggi/bici.js?v=145"></script>
+<script src="src/personaggi/pietra.js?v=145"></script>
+<script src="src/personaggi/ragazza.js?v=145"></script>
+<script src="src/stanza.js?v=145"></script>
+<script src="src/esamina.js?v=145"></script>
+<script src="src/giocatore.js?v=145"></script>
+<script src="src/strada/strumenti.js?v=145"></script>
+<script src="src/strada/unisci.js?v=145"></script>
+<script src="src/strada/texture.js?v=145"></script>
+<script src="src/strada/vetrine.js?v=145"></script>
+<script src="src/strada/auto.js?v=145"></script>
+<script src="src/strada/citta.js?v=145"></script>
+<script src="src/strada/demone.js?v=145"></script>
+<script src="src/strada/transenne.js?v=145"></script>
+<script src="src/strada/difficolta.js?v=145"></script>
+<script src="src/strada/frammenti.js?v=145"></script>
+<script src="src/strada/orologio.js?v=145"></script>
+<script src="src/strada/salvia.js?v=145"></script>
+<script src="src/strada/avvisi.js?v=145"></script>
+<script src="src/strada/arcade.js?v=145"></script>
+<script src="src/strada/online.js?v=145"></script>
+<script src="src/strada/scogliera.js?v=145"></script>
+<script src="src/strada/traffico.js?v=145"></script>
+<script src="src/strada/apparizioni.js?v=145"></script>
+<script src="src/strada/ciclista.js?v=145"></script>
+<script src="src/strada/atmosfera.js?v=145"></script>
+<script src="src/strada/luce.js?v=145"></script>
+<script src="src/strada/eventi.js?v=145"></script>
+<script src="src/strada/paranoia.js?v=145"></script>
+<script src="src/strada/presenza.js?v=145"></script>
+<script src="src/strada/sciogli.js?v=145"></script>
+<script src="src/strada/inseguimento.js?v=145"></script>
+<script src="src/strada/manata.js?v=145"></script>
+<script src="src/strada/fuga.js?v=145"></script>
+<script src="src/strada/intro.js?v=145"></script>
+<script src="src/strada/umido.js?v=145"></script>
+<script src="src/strada/tombino.js?v=145"></script>
+<script src="src/strada/regia.js?v=145"></script>
+<script src="src/strada/corsa.js?v=145"></script>
+<script src="src/scogliera/terra.js?v=145"></script>
+<script src="src/scogliera/oceano.js?v=145"></script>
+<script src="src/scogliera/luci.js?v=145"></script>
+<script src="src/scogliera/cielo.js?v=145"></script>
+<script src="src/scogliera/finale.js?v=145"></script>
+<script src="src/menu.js?v=145"></script>
+<script src="src/gioco.js?v=145"></script>
 </body>
 </html>

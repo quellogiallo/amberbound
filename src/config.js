@@ -297,7 +297,7 @@ PZ.CONFIG = {
   ombre: { strada: { luce: [0.75, -1, 0.3], opacita: 0.72, opacitaMacchia: 0.85 },
     scogliera: { opacita: 0.62, opacitaMacchia: 0.7 } },
 
-  // (fase 16) MODALITÀ ARCADE (src/strada/arcade.js): corsa infinita, si sblocca finendo la storia.
+  // (fase 16) MODALITÀ ARCADE (src/strada/arcade.js): corsa infinita, sempre aperta dal menu.
   // metriPerLivello: la difficoltà (ostacoli, manata, demone) sale con i metri: ogni tanti metri vale come un frammento
   // della storia (25 = il massimo a 2.500 m); la velocità continua comunque a salire senza limite.
   // Ogni potereOgni (50) frammenti si sceglie un potere: CUORE (una vita in più, al massimo cuoriMax) o FURIA (furia secondi

@@ -150,7 +150,7 @@ I bisbigli, i respiri, la risatina e l'urlo del jumpscare sono generati dal brow
 Se una lista è vuota (o il file non si carica) il gioco usa il suono sintetico. Ogni file viene scaricato una volta sola e posizionato a destra o a sinistra come quelli sintetici.
 
 ## Modalità Arcade (infinita)
-Nel menu iniziale, sotto STORIA, c'è **∞ ARCADE** con il lucchetto: si sblocca quando finisci la storia (la scritta della schermata finale lo conferma) e resta sbloccata in quel browser. Toccandola bloccata trema e dice "FINISCI LA STORIA PER SBLOCCARLA".
+Nel menu iniziale, sotto STORIA, c'è **∞ ARCADE**, sempre aperta (fase 144: prima si sbloccava finendo la storia).
 - **Corsa infinita**: niente finale. La difficoltà (ostacoli, manata, demone) sale con i metri (al massimo a 2.500 m), la velocità continua a salire senza limite.
 - **Ogni 50 frammenti** la corsa si ferma e scegli un potere: **CUORE D'AMBRA** (una vita in più, al massimo 3: quando il demone ti prende la pietra lo respinge e continui) oppure **FURIA D'AMBRA** (8 secondi invincibile: sfondi auto, transenne e mani, il demone resta indietro, i metri contano doppio). Su PC: tasto 1 o 2. In ogni giro di 50 frammenti tornano 2-4 O Ave Maria.
 - **Alla morte**: i metri fatti, NUOVO RECORD se l'hai battuto, il campo per il **nickname** (SALVA o Invio; anche RIPROVA e MENU salvano) e la **classifica**. La classifica è salvata sul dispositivo (le 30 corse migliori; se ne vedono 10): dal menu c'è anche il pulsante CLASSIFICA.
@@ -270,8 +270,8 @@ Il gioco è completo dall'inizio alla fine. Per la versione da pubblicare: in `c
 ## (fase 65) Classifica online (Firebase)
 La classifica della modalità ARCADE ora è **mondiale**: i nickname e i metri di tutti i giocatori finiscono nel database Firebase del progetto `ambra-7e8ad`.
 - File: `src/strada/online.js` (collegamento a Firebase), chiavi in `src/config.js` (sezione `firebase`), regole di sicurezza in `firestore.rules`.
-- (fase 141) Ogni **nickname** ha il suo record, il migliore, anche se più persone giocano dallo stesso telefono. Senza internet il record resta in attesa sul telefono e parte da solo appena si può. La classifica si apre dal menu anche a storia non finita; l'Arcade resta da sbloccare.
+- (fase 141) Ogni **nickname** ha il suo record, il migliore, anche se più persone giocano dallo stesso telefono. Senza internet il record resta in attesa sul telefono e parte da solo appena si può. La classifica si apre dal menu da tutti; a chi non ha ancora un record dice di giocare alla modalità Arcade.
 - Sotto la classifica compare **CLASSIFICA MONDIALE** (online), **COLLEGAMENTO...** (sta caricando) o **OFFLINE · SOLO QUESTO DISPOSITIVO** (niente internet: si vede la classifica salvata sul dispositivo, come prima).
 - Aprendo `index.html` con il doppio clic (indirizzo `file://`) la classifica online è spenta: funziona solo dal sito pubblicato (`quellogiallo.github.io/amberbound`).
 - Per cancellare un nome dalla classifica: console Firebase → Firestore Database → raccolta `classifica` → elimina il documento.
-- (fase 143) Felpa GREENLIGHT da indossare: nell'armadio della cameretta, sotto la felpa, il tasto INDOSSA (o TOGLI). Sempre col cappuccio alzato, solo estetica. Nella storia resta fino alla fine, anche con CONTINUA; ricominciando si riparte in nero; in Arcade vale l'ultima scelta fatta all'armadio. È anche nel codice personale. File: src/felpa.js; il pensiero di Genos è in config.js (pensieri.felpaAddosso).
+- (fase 143) Felpa GREENLIGHT da indossare: nell'armadio della cameretta, sotto la felpa, il tasto INDOSSA (o TOGLI). Sempre col cappuccio alzato, solo estetica. Nella storia resta fino alla fine, anche con CONTINUA; ricominciando si riparte in nero; in Arcade vale l'ultima scelta fatta all'armadio. File: src/felpa.js; il pensiero di Genos è in config.js (pensieri.felpaAddosso).

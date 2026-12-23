@@ -43,8 +43,6 @@ PZ.felpa = (function () {
     daCapo: function () { metti(false); },                                 // si scrive solo quando la corsa nuova comincia davvero
     inStrada: function (modo) {                                            // modo: 'arcade' | 'ripresa' | 'nuova'
       if (modo === 'nuova') { mem.s = ora ? 1 : 0; tieni(); } else metti(modo === 'arcade' ? mem.a : mem.s);
-    },
-    salvata: function () { return { s: mem.s, a: mem.a }; },
-    ripristina: function (s, a) { if (s !== null) mem.s = s ? 1 : 0; if (a) mem.a = 1; tieni(); }
+    }
   };
 })();

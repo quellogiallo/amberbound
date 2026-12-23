@@ -107,7 +107,7 @@ PZ.online = (function () {
       return Promise.all([primi, mio]).then(function (r) {
         let lista = [];
         r[0].forEach(function (d) { const v = d.data(); lista.push({ id: d.id, n: v.n, m: v.m, tu: d.id === F.uid }); });
-        // (fase 141) lo stesso record su due telefoni (codice personale) si vede una volta sola
+        // (fase 141) lo stesso record arrivato da due telefoni si vede una volta sola
         lista = lista.filter(function (v, i) { return v.tu || v.n === 'ANONIMO' || !lista.some(function (w, k) { return k !== i && w.n === v.n && w.m === v.m && (w.tu || k < i); }); }).slice(0, N);
         if (!r[1].exists()) return { lista: lista, tu: null };
         const me = r[1].data();

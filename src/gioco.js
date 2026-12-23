@@ -512,28 +512,18 @@
     }
     { const app = PZ.salva.dentroApp(), n = $('notaSalva');
       if (!PZ.salva.funziona()) n.textContent = 'QUESTO BROWSER NON SALVA I PROGRESSI: ESCI DALLA NAVIGAZIONE PRIVATA';
-      else if (app) n.textContent = 'SEI DENTRO ' + app + ': PER RITROVARE I PROGRESSI APRI IL GIOCO IN SAFARI O CHROME, O SALVA IL TUO CODICE';
+      else if (app) n.textContent = 'SEI DENTRO ' + app + ': PER RITROVARE I PROGRESSI APRI IL GIOCO IN SAFARI O CHROME';
       if (n.textContent) n.style.display = 'block'; }
     // (fase 58) dopo RIGIOCA (fine della storia): solo "TOCCA PER RICOMINCIARE"
     try { if (sessionStorage.getItem('ambra.rigioca')) { sessionStorage.removeItem('ambra.rigioca'); $('avvio').classList.add('rigioca'); document.querySelector('#avvio .via:not(#continua)').textContent = '\u25b6 TOCCA PER RICOMINCIARE'; } } catch (e) {}
 
-    // ---------- (fase 16) MODALITÀ ARCADE: pulsante con il lucchetto, classifica ----------
-    // Bloccata finché non si finisce la storia (src/strada/arcade.js). Toccandola bloccata trema e dice perché.
+    // ---------- (fase 16) MODALITÀ ARCADE e classifica ----------
+    // (fase 144) sempre aperta: non serve più finire la storia
     const arcBtn = $('arcadeBtn');
-    function aggiornaArcadeBtn() {
-      const ok = !!(PZ.arcade && PZ.creaCorsa && PZ.arcade.sbloccata());
-      arcBtn.classList.toggle('bloccato', !ok);
-      $('classificaBtn').classList.add('vis');                   // (fase 141) la classifica la vedono tutti, anche a storia non finita
-    }
-    aggiornaArcadeBtn();
+    $('classificaBtn').classList.add('vis');
     function avviaArcade() {
       if (stato.iniziato) return;
-      if (!PZ.arcade || !PZ.arcade.sbloccata()) {
-        PZ.audio.avvia(); PZ.audio.errore();
-        PZ.riavviaClasse(arcBtn, 'no'); $('arcadeNota').classList.add('vis');
-        clearTimeout(avviaArcade.t); avviaArcade.t = setTimeout(function () { $('arcadeNota').classList.remove('vis'); }, 2600);
-        return;
-      }
+      if (!PZ.arcade || !PZ.creaCorsa) return;
       stato.iniziato = true; PZ.audio.avvia(); PZ.audio.tocco(); $('avvio').style.display = 'none';
       if (PZ.audio.menu) PZ.audio.menu.ferma(2);
       PZ.arcade.attiva = true; PZ.raccolta.arcade = true;
@@ -546,37 +536,11 @@
     $('classificaBtn').addEventListener('pointerdown', function (e) {
       e.preventDefault(); e.stopPropagation();
       PZ.audio.avvia(); PZ.audio.tocco();
-      $('classificaInvito').classList.toggle('vis', !PZ.arcade.sbloccata());   // (fase 142)
+      $('classificaInvito').classList.toggle('vis', !PZ.arcade.record());   // (fase 144) chi non ha ancora un record
       PZ.arcade.mostra($('classificaLista'), null); $('classificaMenu').classList.add('vis');
     });
     $('classificaMenu').addEventListener('pointerdown', function (e) { e.stopPropagation(); });
     $('chiudiClassifica').addEventListener('pointerdown', function (e) { e.preventDefault(); e.stopPropagation(); PZ.audio.tocco(); $('classificaMenu').classList.remove('vis'); });
-    // ---------- (fase 140) CODICE PERSONALE (src/codice.js) ----------
-    const codMenu = $('codiceMenu'), codIn = $('codiceIn'), esito = function (t, bene) { const e = $('codiceEsito'); e.textContent = t; e.className = bene ? 'bene' : 'male'; };
-    function apriCodice() {
-      const c = PZ.codice.crea();
-      $('codiceMio').textContent = c || 'GIOCA UN PO\u2019 E QUI TROVERAI IL TUO CODICE'; codMenu.classList.toggle('vuoto', !c);
-      codIn.value = ''; esito('', true); codMenu.classList.add('vis');
-    }
-    function usaCodice(t) {
-      const r = PZ.codice.ripristina(t);
-      if (!r.ok) { PZ.audio.errore(); esito('CODICE NON VALIDO: CONTROLLA LE LETTERE', false); return; }
-      aggiornaRipresa(); aggiornaArcadeBtn(); apriCodice();
-      esito(r.righe.length ? 'RITROVATO \u2014 ' + r.righe.join(' \u00b7 ') : 'SU QUESTO TELEFONO HAI GIÀ TUTTO', true);
-    }
-    function copia(t, detto) {
-      const riserva = function () { const a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;opacity:0;font-size:16px;user-select:text;-webkit-user-select:text'; document.body.appendChild(a); a.focus(); a.select(); a.setSelectionRange(0, t.length); let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} a.remove(); esito(ok ? detto : 'NON RIESCO A COPIARE: FOTOGRAFA IL CODICE', ok); };
-      try { navigator.clipboard.writeText(t).then(function () { esito(detto, true); }, riserva); } catch (e) { riserva(); }
-    }
-    codMenu.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
-    $('codiceBtn').addEventListener('pointerdown', function (e) { e.preventDefault(); e.stopPropagation(); if (stato.iniziato) return; PZ.audio.avvia(); PZ.audio.tocco(); apriCodice(); });
-    // (con "click": Safari lascia copiare solo da un tocco completo)
-    $('codiceCopia').addEventListener('click', function () { PZ.audio.tocco(); const c = PZ.codice.crea(); if (c) copia(c, 'CODICE COPIATO'); });
-    $('codiceLink').addEventListener('click', function () { PZ.audio.tocco(); const c = PZ.codice.crea(); if (c) copia(PZ.codice.link(c), 'LINK COPIATO: APRILO NELL\u2019ALTRO BROWSER'); });
-    $('codiceUsa').addEventListener('click', function () { PZ.audio.tocco(); codIn.blur(); usaCodice(codIn.value); });
-    $('codiceChiudi').addEventListener('click', function () { PZ.audio.tocco(); codIn.blur(); codMenu.classList.remove('vis'); });
-    ['keydown', 'keyup'].forEach(function (k) { codIn.addEventListener(k, function (e) { e.stopPropagation(); if (k === 'keydown' && e.key === 'Enter') { e.preventDefault(); codIn.blur(); usaCodice(codIn.value); } }); });
-    { const c = PZ.codice.dalLink(); if (c) { const v = setInterval(function () { if (!window.PZmenuVisto) return; clearInterval(v); setTimeout(function () { if (!stato.iniziato) usaCodice(c); }, 450); }, 100); } }   // aperto dal link: dopo TOCCA PER ENTRARE
     // pulsante di prova nella schermata iniziale: porta subito alla strada (si spegne in config.js, test)
     if (CONFIG.test && CONFIG.test.scorciatoiaStrada && PZ.creaCorsa) {
       const prova = $('provaStrada');

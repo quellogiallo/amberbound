@@ -1,24 +1,19 @@
 // (fase 16) MODALITÀ ARCADE: la corsa infinita. Qui ci sono le cose che non stanno nella corsa:
-//  - lo SBLOCCO: la modalità si apre solo dopo aver finito la storia (salvato nel browser: "ambra.arcade");
+//  (fase 144) la modalità è sempre aperta, dal menu: non serve più finire la storia.
 //  - la CLASSIFICA dei metri, salvata sul dispositivo ("ambra.classifica": le 30 corse migliori) con il nickname
 //    (l'ultimo usato si ricorda: "ambra.nickname");
 //  - la SCELTA DEL POTERE ogni 100 frammenti (CUORE D'AMBRA o FURIA D'AMBRA): mentre è aperta la corsa è in pausa.
 // La corsa (src/strada/corsa.js) chiede PZ.arcade.attiva, apriScelta(...), sceltaAperta(), aggiungi(...), ecc.
-// Per le prove (con test.scorciatoiaStrada in config.js) l'indirizzo con "arcade" (es. index.html?arcade) sblocca la
-// modalità solo per quella visita, senza salvarla.
 PZ.arcade = (function () {
   const CFG = PZ.CONFIG.arcade || {};
-  const K_SBLOCCO = 'ambra.arcade', K_CLASSIFICA = 'ambra.classifica', K_NICK = 'ambra.nickname', SALVATI = 30;
+  const K_CLASSIFICA = 'ambra.classifica', K_NICK = 'ambra.nickname', SALVATI = 30;
   let mem = null;
   try { mem = window.localStorage; mem.setItem('ambra.prova', '1'); mem.removeItem('ambra.prova'); } catch (e) { mem = null; }
   const leggi = function (k) { try { return mem ? mem.getItem(k) : null; } catch (e) { return null; } };
   const scrivi = function (k, v) { try { if (mem) mem.setItem(k, v); } catch (e) {} };
-  let sbloccataOra = false, listaRiserva = [];        // (se il browser non salva niente vale finché la pagina è aperta)
-  if (PZ.CONFIG.test && PZ.CONFIG.test.scorciatoiaStrada && /[?&#]arcade(=|&|$)/.test(location.search + location.hash)) sbloccataOra = true;
+  let listaRiserva = [];                              // (se il browser non salva niente vale finché la pagina è aperta)
 
   const A = { attiva: false };
-  A.sbloccata = function () { return sbloccataOra || leggi(K_SBLOCCO) === '1'; };
-  A.sblocca = function () { const prima = A.sbloccata(); sbloccataOra = true; scrivi(K_SBLOCCO, '1'); return !prima; };
 
   // ---------- Classifica ----------
   A.classifica = function () {
@@ -28,8 +23,6 @@ PZ.arcade = (function () {
     return L.filter(function (v) { return v && typeof v.m === 'number'; }).sort(function (a, b) { return b.m - a.m || a.d - b.d; });
   };
   A.record = function () { const L = A.classifica(); return L.length ? L[0].m : 0; };
-  // (fase 141) il record di UN nome (senza nome: il migliore del telefono)
-  A.recordDi = function (n) { if (!n) return A.record(); const v = A.classifica().find(function (x) { return x.n === n; }); return v ? v.m : 0; };
   // (fase 141) corsa finita ma non ancora salvata: se il gioco viene chiuso adesso, si salva alla prossima apertura
   const K_SOSPESA = 'ambra.corsa.sospesa';
   A.sospendi = function (nome, metri, frammenti) { scrivi(K_SOSPESA, JSON.stringify({ n: nome, m: Math.floor(metri), f: frammenti || 0 })); };
@@ -60,14 +53,6 @@ PZ.arcade = (function () {
     listaRiserva = tenuti; scrivi(K_CLASSIFICA, JSON.stringify(tenuti));
     if (PZ.online) PZ.online.invia(nome, v.m, v.f);                     // (fase 65) anche online
     return { id: v.id, posizione: L.indexOf(v) + 1, nuovo: true };
-  };
-  // (fase 140-141) dal codice personale: il record torna nella classifica di questo telefono e in quella online
-  A.ricordaNick = function (n) { n = A.pulisci(n); if (n) scrivi(K_NICK, n); };
-  A.riporta = function (nome, metri) {
-    nome = A.pulisci(nome) || 'ANONIMO'; const L = A.classifica().filter(function (x) { return nome === 'ANONIMO' || x.n !== nome || x.m > metri; });
-    L.push({ id: 'cod' + Date.now().toString(36), n: nome, m: Math.floor(metri), f: 0, d: Date.now() }); L.sort(function (a, b) { return b.m - a.m || a.d - b.d; });
-    listaRiserva = L.slice(0, SALVATI); scrivi(K_CLASSIFICA, JSON.stringify(listaRiserva));
-    if (PZ.online) PZ.online.invia(nome, Math.floor(metri), 0);
   };
   // (fase 65) scrive la classifica: prima quella del dispositivo (subito), poi, se arriva, quella ONLINE di tutti
   let giro = 0;
