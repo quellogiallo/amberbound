@@ -535,6 +535,7 @@
     $('classificaBtn').addEventListener('pointerdown', function (e) {
       e.preventDefault(); e.stopPropagation();
       PZ.audio.avvia(); PZ.audio.tocco();
+      $('classificaInvito').classList.toggle('vis', !PZ.arcade.sbloccata());   // (fase 142)
       PZ.arcade.mostra($('classificaLista'), null); $('classificaMenu').classList.add('vis');
     });
     $('classificaMenu').addEventListener('pointerdown', function (e) { e.stopPropagation(); });

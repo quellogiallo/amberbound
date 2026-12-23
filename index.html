@@ -436,6 +436,9 @@
   #classificaMenu.vis { display: flex; }
   #classificaMenu h2 { margin: 0; font-family: 'Drunk', monospace; font-weight: normal; font-size: 2em; color: #ffd21f; letter-spacing: .1em; text-shadow: .05em .05em 0 #000; }
   #chiudiClassifica { padding: .7em 1.6em; }
+  /* (fase 142) solo per chi non ha ancora finito la storia */
+  #classificaInvito { display: none; margin: .2em 0; max-width: 16em; text-align: center; color: #ffd21f; font: normal 1.25em/1.3 'OcchiAddossoTesto', monospace; letter-spacing: .08em; }
+  #classificaInvito.vis { display: block; }
   /* (fase 140) codice personale */
   .riga { display: flex; gap: .7em; align-items: center; justify-content: center; }
   .tastoCod { --taglio: .4em; font-size: .72em !important; padding: .75em .95em !important; }
@@ -735,7 +738,7 @@
       <div class="riga"><button id="classificaBtn">CLASSIFICA</button><button id="codiceBtn" class="tastoCod">CODICE</button></div><div id="notaSalva"></div></div>
     <button id="provaStrada">PROVA LA STRADA (test)</button></div>
   <div id="tocca"><b>TOCCA PER ENTRARE</b><small>(PC: un tasto o un clic)</small></div>
-  <div id="classificaMenu"><h2>CLASSIFICA</h2><ol id="classificaLista" class="classifica"></ol><button id="chiudiClassifica">CHIUDI</button></div>
+  <div id="classificaMenu"><h2>CLASSIFICA</h2><ol id="classificaLista" class="classifica"></ol><p id="classificaInvito">FINISCI LA STORIA PER ENTRARE IN CLASSIFICA</p><button id="chiudiClassifica">CHIUDI</button></div>
   <div id="codiceMenu"><h2>IL TUO CODICE</h2>
     <p>Contiene i tuoi progressi di adesso. Copialo o fotografalo: ti serve per ritrovarli in un altro browser o telefono.</p>
     <div id="codiceMio"></div>
@@ -751,63 +754,63 @@
 <script>try { document.fonts.load('1em OcchiAddossoUrlo'); } catch (e) {}   // scarica subito il font delle scritte grandi</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>window.THREE || document.write('<script src="vendor/three.min.js"><\/script>');</script>
-<script src="src/config.js?v=142"></script>
-<script src="src/ps1.js?v=142"></script><script src="src/grafica.js?v=142"></script>
-<script src="src/ombre.js?v=142"></script>
-<script src="src/strada/fluido.js?v=142"></script>
-<script src="src/natura.js?v=142"></script>
-<script src="src/salva.js?v=142"></script>
-<script src="src/codice.js?v=142"></script>
-<script src="src/luna.js?v=142"></script>
-<script src="src/audio.js?v=142"></script>
-<script src="src/materiali.js?v=142"></script>
-<script src="src/personaggi/sartoria.js?v=142"></script>
-<script src="src/personaggi/ragazzo.js?v=142"></script>
-<script src="src/personaggi/bici.js?v=142"></script>
-<script src="src/personaggi/pietra.js?v=142"></script>
-<script src="src/personaggi/ragazza.js?v=142"></script>
-<script src="src/stanza.js?v=142"></script>
-<script src="src/esamina.js?v=142"></script>
-<script src="src/giocatore.js?v=142"></script>
-<script src="src/strada/strumenti.js?v=142"></script>
-<script src="src/strada/unisci.js?v=142"></script>
-<script src="src/strada/texture.js?v=142"></script>
-<script src="src/strada/vetrine.js?v=142"></script>
-<script src="src/strada/auto.js?v=142"></script>
-<script src="src/strada/citta.js?v=142"></script>
-<script src="src/strada/demone.js?v=142"></script>
-<script src="src/strada/transenne.js?v=142"></script>
-<script src="src/strada/difficolta.js?v=142"></script>
-<script src="src/strada/frammenti.js?v=142"></script>
-<script src="src/strada/orologio.js?v=142"></script>
-<script src="src/strada/salvia.js?v=142"></script>
-<script src="src/strada/avvisi.js?v=142"></script>
-<script src="src/strada/arcade.js?v=142"></script>
-<script src="src/strada/online.js?v=142"></script>
-<script src="src/strada/scogliera.js?v=142"></script>
-<script src="src/strada/traffico.js?v=142"></script>
-<script src="src/strada/apparizioni.js?v=142"></script>
-<script src="src/strada/ciclista.js?v=142"></script>
-<script src="src/strada/atmosfera.js?v=142"></script>
-<script src="src/strada/luce.js?v=142"></script>
-<script src="src/strada/eventi.js?v=142"></script>
-<script src="src/strada/paranoia.js?v=142"></script>
-<script src="src/strada/presenza.js?v=142"></script>
-<script src="src/strada/sciogli.js?v=142"></script>
-<script src="src/strada/inseguimento.js?v=142"></script>
-<script src="src/strada/manata.js?v=142"></script>
-<script src="src/strada/fuga.js?v=142"></script>
-<script src="src/strada/intro.js?v=142"></script>
-<script src="src/strada/umido.js?v=142"></script>
-<script src="src/strada/tombino.js?v=142"></script>
-<script src="src/strada/regia.js?v=142"></script>
-<script src="src/strada/corsa.js?v=142"></script>
-<script src="src/scogliera/terra.js?v=142"></script>
-<script src="src/scogliera/oceano.js?v=142"></script>
-<script src="src/scogliera/luci.js?v=142"></script>
-<script src="src/scogliera/cielo.js?v=142"></script>
-<script src="src/scogliera/finale.js?v=142"></script>
-<script src="src/menu.js?v=142"></script>
-<script src="src/gioco.js?v=142"></script>
+<script src="src/config.js?v=143"></script>
+<script src="src/ps1.js?v=143"></script><script src="src/grafica.js?v=143"></script>
+<script src="src/ombre.js?v=143"></script>
+<script src="src/strada/fluido.js?v=143"></script>
+<script src="src/natura.js?v=143"></script>
+<script src="src/salva.js?v=143"></script>
+<script src="src/codice.js?v=143"></script>
+<script src="src/luna.js?v=143"></script>
+<script src="src/audio.js?v=143"></script>
+<script src="src/materiali.js?v=143"></script>
+<script src="src/personaggi/sartoria.js?v=143"></script>
+<script src="src/personaggi/ragazzo.js?v=143"></script>
+<script src="src/personaggi/bici.js?v=143"></script>
+<script src="src/personaggi/pietra.js?v=143"></script>
+<script src="src/personaggi/ragazza.js?v=143"></script>
+<script src="src/stanza.js?v=143"></script>
+<script src="src/esamina.js?v=143"></script>
+<script src="src/giocatore.js?v=143"></script>
+<script src="src/strada/strumenti.js?v=143"></script>
+<script src="src/strada/unisci.js?v=143"></script>
+<script src="src/strada/texture.js?v=143"></script>
+<script src="src/strada/vetrine.js?v=143"></script>
+<script src="src/strada/auto.js?v=143"></script>
+<script src="src/strada/citta.js?v=143"></script>
+<script src="src/strada/demone.js?v=143"></script>
+<script src="src/strada/transenne.js?v=143"></script>
+<script src="src/strada/difficolta.js?v=143"></script>
+<script src="src/strada/frammenti.js?v=143"></script>
+<script src="src/strada/orologio.js?v=143"></script>
+<script src="src/strada/salvia.js?v=143"></script>
+<script src="src/strada/avvisi.js?v=143"></script>
+<script src="src/strada/arcade.js?v=143"></script>
+<script src="src/strada/online.js?v=143"></script>
+<script src="src/strada/scogliera.js?v=143"></script>
+<script src="src/strada/traffico.js?v=143"></script>
+<script src="src/strada/apparizioni.js?v=143"></script>
+<script src="src/strada/ciclista.js?v=143"></script>
+<script src="src/strada/atmosfera.js?v=143"></script>
+<script src="src/strada/luce.js?v=143"></script>
+<script src="src/strada/eventi.js?v=143"></script>
+<script src="src/strada/paranoia.js?v=143"></script>
+<script src="src/strada/presenza.js?v=143"></script>
+<script src="src/strada/sciogli.js?v=143"></script>
+<script src="src/strada/inseguimento.js?v=143"></script>
+<script src="src/strada/manata.js?v=143"></script>
+<script src="src/strada/fuga.js?v=143"></script>
+<script src="src/strada/intro.js?v=143"></script>
+<script src="src/strada/umido.js?v=143"></script>
+<script src="src/strada/tombino.js?v=143"></script>
+<script src="src/strada/regia.js?v=143"></script>
+<script src="src/strada/corsa.js?v=143"></script>
+<script src="src/scogliera/terra.js?v=143"></script>
+<script src="src/scogliera/oceano.js?v=143"></script>
+<script src="src/scogliera/luci.js?v=143"></script>
+<script src="src/scogliera/cielo.js?v=143"></script>
+<script src="src/scogliera/finale.js?v=143"></script>
+<script src="src/menu.js?v=143"></script>
+<script src="src/gioco.js?v=143"></script>
 </body>
 </html>
