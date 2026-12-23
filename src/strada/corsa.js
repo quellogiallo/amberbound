@@ -286,8 +286,10 @@ PZ.creaCorsa = function (opz) {
     s.fase = 'prep'; s.t = 0; s.coda = false; s.alz0 = s.alz; S.salti++;
     if (PZ.audio.salto) PZ.audio.salto();
   }
-  const polvere = new THREE.Mesh(new THREE.CircleGeometry(0.9, 10).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x9a96a8, transparent: true, opacity: 0, depthWrite: false }));
-  scena.add(polvere);
+  // (fase 138) lo sbuffo dell'atterraggio: otto nuvolette morbide che si allargano basse dalle ruote (prima era un disco piatto)
+  const polvere = new THREE.Group(); polvere.visible = false; scena.add(polvere);
+  const matSbuffo = new THREE.SpriteMaterial({ map: PZ.natura.alone(214, 200, 210), color: 0xb4a8b8, transparent: true, opacity: 0, depthWrite: false });
+  const sbuffi = []; for (let i = 0; i < 8; i++) { const q = new THREE.Sprite(matSbuffo), a = i / 8 * Math.PI * 2 + (i % 3) * 0.25; q.userData = { x: Math.cos(a), z: Math.sin(a) * 0.8, k: 0.75 + 0.5 * ((i * 5) % 8) / 8 }; q.renderOrder = 4; polvere.add(q); sbuffi.push(q); }
   let tPolvere = 1;
   function aggiornaSalto(dt) {
     const s = S.salto;
@@ -307,9 +309,11 @@ PZ.creaCorsa = function (opz) {
       if (u >= 1) { s.fase = 'no'; s.alz = 0; }
     } else { s.h = 0; s.pend = 0; s.alz = 0; }
     if (tPolvere < 1) {
-      tPolvere = Math.min(1, tPolvere + dt / 0.35);
-      polvere.visible = true; polvere.position.set(S.x, 0.02, 0.1);
-      polvere.scale.setScalar(0.5 + 1.2 * tPolvere); polvere.material.opacity = 0.45 * (1 - tPolvere);
+      tPolvere = Math.min(1, tPolvere + dt / 0.55);
+      const u = 1 - (1 - tPolvere) * (1 - tPolvere);        // parte veloce, poi si posa
+      polvere.visible = true; polvere.position.set(S.x, 0, 0.1 + 0.9 * u);
+      sbuffi.forEach(function (q) { const d = q.userData, r = (0.15 + 0.75 * u) * d.k, m = (0.3 + 0.65 * u) * d.k; q.position.set(d.x * r, 0.1 + 0.16 * u * d.k, d.z * r); q.scale.set(m * 1.25, m * 0.8, 1); });
+      matSbuffo.opacity = 0.8 * Math.min(1, tPolvere * 8) * Math.pow(1 - tPolvere, 1.4);
     } else polvere.visible = false;
   }
   // Punto più basso della bici nel punto z della strada (la bici guarda verso -z), con il salto ad altezza h e
