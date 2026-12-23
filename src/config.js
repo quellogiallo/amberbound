@@ -79,7 +79,8 @@ PZ.CONFIG = {
     carillon: 'Avrei impedito a chiunque di portarti via, persino al tempo stesso.',
     pietra: 'È calda, come se respirasse. In un angolo c\'è una macchia rossa che non va via. Adesso lei resterà mia per sempre.',
     telefono: 'Sua madre continua a scriverle. Nessuno le ha ancora detto niente.',
-    felpa: 'Gliel\'avevo regalata io. Profuma ancora di lei.'
+    felpa: 'Gliel\'avevo regalata io. Profuma ancora di lei.',
+    felpaAddosso: 'Adesso profuma di tutti e due.'          // (fase 143) quando la indossa
   },
 
   // Movimento

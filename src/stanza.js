@@ -412,7 +412,7 @@ PZ.creaStanza = function (scena) {
     g.fillStyle = '#c9a40a'; g.fillRect(0, 116, 128, 12); for (let x = 0; x < 128; x += 1.6) { g.fillStyle = 'rgba(80,54,0,.3)'; g.fillRect(x, 116, 0.6, 12); }                        // elastico in fondo
     g.fillStyle = 'rgba(255,232,90,.35)'; g.beginPath(); g.moveTo(40, 78); g.lineTo(88, 78); g.lineTo(100, 96); g.lineTo(100, 110); g.lineTo(28, 110); g.lineTo(28, 96); g.fill(); g.strokeStyle = 'rgba(110,78,0,.75)'; g.lineWidth = 0.8; g.stroke();                          // tasca a marsupio
     g.font = 'bold 13.5px "Arial Black", Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.lineWidth = 3; g.strokeStyle = '#0c5a1c'; g.strokeText('GREENLIGHT', 64, 50);
+    g.lineJoin = 'round'; g.lineWidth = 3; g.strokeStyle = '#0c5a1c'; g.strokeText('GREENLIGHT', 64, 50);
     g.fillStyle = '#2fd14a'; g.fillText('GREENLIGHT', 64, 50);
        // laccetti del cappuccio
     const t = new THREE.CanvasTexture(c); t.anisotropy = 4;
@@ -421,6 +421,7 @@ PZ.creaStanza = function (scena) {
     const corpoG = LO([{ h: -0.61, rx: 0.2, rz: 0.055 }, { h: -0.58, rx: 0.215, rz: 0.062 }, { h: -0.55, rx: 0.232, rz: 0.074 }, { h: -0.4, rx: 0.232, rz: 0.076 }, { h: -0.2, rx: 0.228, rz: 0.072 }, { h: -0.1, rx: 0.215, rz: 0.066 }, { h: -0.055, rx: 0.15, rz: 0.056 }, { h: -0.04, rx: 0.08, rz: 0.045 }], { lati: 32, esp: 2.5, irregolare: 0.003, seme: 5 });
     { const q = corpoG.attributes.position, u = corpoG.attributes.uv; for (let i = 0; i < q.count; i++) { const dav = q.getZ(i) > -0.004; u.setXY(i, dav ? 0.5 + q.getX(i) / 0.475 : 0.02, dav ? 1 + (q.getY(i) + 0.05) / 0.56 : 0.6); } corpoG.computeVertexNormals(); }
     f.add(new THREE.Mesh(corpoG, fronte));
+    f.add(PZ.felpa.scritta(corpoG, -1, -0.32, 0.37, 0.07));                       // (fase 143) la scritta anche dietro
     const tubo = function (sez, mat, padre, sm) { const g = LO(sez, { lati: 18, irregolare: 0.003, seme: sm }); const u = new THREE.Mesh(g, mat); padre.add(u); return u; };
     [-1, 1].forEach(function (l) {                                                // maniche, un po' aperte
       const ma = new THREE.Group(); ma.position.set(l * 0.2, -0.1, 0); ma.rotation.z = l * 0.16; f.add(ma);
@@ -720,6 +721,7 @@ PZ.creaStanza = function (scena) {
     sagoma: sagoma,
     // (fase 60) gli oggetti da guardare da vicino (si clonano) e l'armadio
     oggetti: { sveglia: sveglia, sigarette: sigarette, scatola: scatola, felpa: felpa, telAmbra: telAmbra },
+    mostraFelpa: function (v) { felpa.visible = v; rifaiOmbre = 2; },             // (fase 143) addosso a lui: resta la gruccia vuota
     apriArmadio: function () { if (armadioApri < 1) armadioVerso = 1; }, armadioAperto: function () { return armadioApri >= 1; },
     punti: {
       armadio: new V3(1.5, 0, 1.2),

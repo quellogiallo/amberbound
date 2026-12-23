@@ -348,6 +348,7 @@ PZ.creaTombino = function (o) {
   // il protagonista: lo stesso della cameretta, con gli stessi movimenti (src/giocatore.js)
   const stanzaFinta = { limite: LIM, colliders: colliders };
   const giocatore = PZ.creaGiocatore(sc, stanzaFinta);
+  giocatore.ragazzo.luceFelpa(0.58);                                 // (fase 143) la felpa gialla, qui sotto, non deve bruciare
   // (visibilità) una luce calda sopra il ragazzo che lo segue: non sparisce nel buio
   const luceRagazzo = new THREE.PointLight(0xffc890, 1.1, 4.2, 1.4); sc.add(luceRagazzo);
   // (fase 80b) IL DEMONE DEL GAME OVER: quando il tempo finisce ti salta addosso qui sotto (stesso modello e stesso

@@ -1398,6 +1398,8 @@ PZ.audio = (function () {
       o.connect(f); f.connect(g); g.connect(master); o.start(t); o.stop(t + 1.3);
       nota(70, 0.18, 'sine', 0.2, 0.85);
     },
+    // (fase 143) la stoffa della felpa: due fruscii morbidi
+    felpa: function () { if (!ctx) return; soffio(900, 2200, 0.28, 0.1, 0); soffio(1500, 700, 0.34, 0.09, 0.24); },
     pietra: function () { [523, 659, 784, 1046, 1568].forEach(function (f, i) { nota(f, 0.9, 'triangle', 0.14, i * 0.07); }); nota(60, 1.4, 'sawtooth', 0.15, 0, 0.5); },
     errore: function () { nota(180, 0.15, 'square', 0.08); },
     // (fase 22) il carillon sfuma in sec secondi e si ferma

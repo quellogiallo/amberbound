@@ -1,6 +1,6 @@
 // (fase 140) IL CODICE PERSONALE: i progressi scritti dentro un codice corto, da copiare o fotografare, per ritrovarli
 // su un altro browser o telefono. Non serve internet: nel codice ci sono davvero i dati (Arcade sbloccata, storia a che
-// punto, record dell'Arcade, nickname, prova dei comandi già fatta) più un controllo contro gli errori di battitura.
+// punto, record dell'Arcade, nickname, prova dei comandi già fatta, felpa) più un controllo contro gli errori di battitura.
 // Vale per i progressi del momento in cui si crea. Ripristinare non fa mai perdere niente: resta sempre il migliore tra
 // quello che c'è sul telefono e quello del codice. (fase 141) Il record ripristinato va anche nella classifica online.
 //   PZ.codice.crea() -> 'ABCD-EFGH-...' (null se non c'è ancora niente)   PZ.codice.ripristina(testo) -> { ok, righe } 
@@ -25,6 +25,7 @@ PZ.codice = (function () {
     if (S.storia && S.storia.tappa === 'strada') { metti(b, S.storia.f, 7); metti(b, S.storia.m, 14); metti(b, S.storia.t / 4, 9); metti(b, S.storia.tu ? 1 : 0, 1); }
     metti(b, S.record ? 1 : 0, 1); if (S.record) metti(b, S.record, 17);
     const n = Array.from(S.nick).filter(function (c) { return LET.indexOf(c) >= 0; }).slice(0, 12); metti(b, n.length, 4); n.forEach(function (c) { metti(b, LET.indexOf(c), 6); });
+    const fe = PZ.felpa.salvata(); if (fe.s || fe.a) { metti(b, fe.s, 1); metti(b, fe.a, 1); }   // (fase 143) in fondo: i codici vecchi restano validi
     while ((b.length + CTRL) % 5) b.push(0);
     metti(b, controllo(b), CTRL);
     let t = ''; for (let i = 0; i < b.length; i += 5) t += ALF[b[i] * 16 + b[i + 1] * 8 + b[i + 2] * 4 + b[i + 3] * 2 + b[i + 4]];
@@ -44,6 +45,7 @@ PZ.codice = (function () {
       else if (s === 1) { d.storia = { tappa: 'strada', f: Math.min(L(7), ob - 1) }; d.storia.m = L(14); d.storia.t = L(9) * 4; d.storia.tu = !!L(1); }
       if (L(1)) d.record = L(17);
       for (let n = L(4); n > 0; n--) d.nick += LET[L(6)] || ''; d.nick = PZ.arcade.pulisci(d.nick);
+      d.felpa = [0, 0]; try { d.felpa = [L(1), L(1)]; } catch (e) {}
       return d;
     } catch (e) { return null; }
   }
@@ -51,11 +53,12 @@ PZ.codice = (function () {
     const d = apri(t); if (!d) return { ok: false, righe: [] };
     const righe = [], S = stato(), valore = function (s) { return !s ? -1 : s.tappa === 'finale' ? 1000 : s.f; };
     if (d.arcade && !S.arcade) { PZ.arcade.sblocca(); righe.push('ARCADE SBLOCCATA'); }
-    if (d.storia && valore(d.storia) > valore(S.storia)) { PZ.salva.scrivi(d.storia); righe.push(d.storia.tappa === 'finale' ? 'STORIA: ALLA SCOGLIERA' : 'STORIA: ' + d.storia.f + ' / ' + ob + ' FRAMMENTI'); }
+    if (d.storia && valore(d.storia) > valore(S.storia)) { PZ.salva.scrivi(d.storia); PZ.felpa.ripristina(d.felpa[0], 0); righe.push(d.storia.tappa === 'finale' ? 'STORIA: ALLA SCOGLIERA' : 'STORIA: ' + d.storia.f + ' / ' + ob + ' FRAMMENTI'); }
     if (d.nick && !S.nick) PZ.arcade.ricordaNick(d.nick);
     // (fase 141) il record torna al suo nome, anche se su questo telefono qualcun altro ha fatto di più
     const suo = d.nick || S.nick;
     if (d.record > PZ.arcade.recordDi(suo)) { PZ.arcade.riporta(suo, d.record); righe.push('RECORD: ' + d.record + ' M'); }
+    if (d.felpa[1]) PZ.felpa.ripristina(null, 1);
     if (d.guida && !S.guida) PZ.avvisi.segna('guida');
     return { ok: true, righe: righe };
   }

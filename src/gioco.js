@@ -180,7 +180,7 @@
       op = op || {};
       stato.modale = true; didascalia.style.display = 'none'; $('aiuto').style.opacity = 0;
       esamina.apri({ oggetto: oggetto, titolo: titolo, pensiero: pensiero, macchia: op.macchia, dimensione: op.dimensione, giro: op.giro,
-        aiuto: op.aiuto, tocca: op.tocca,
+        aiuto: op.aiuto, tocca: op.tocca, tasto: op.tasto,
         dopo: function () { stato.modale = false; stato.bloccato = 0.3; if (op.dopo) op.dopo(); } });
     }
     function esaminaSigarette() {
@@ -216,7 +216,16 @@
     function apriArmadio() {
       const giaAperto = stanza.armadioAperto();
       if (!giaAperto) { stanza.apriArmadio(); if (PZ.audio.armadio) PZ.audio.armadio(); else PZ.audio.tocco(); stato.bloccato = 1.0; }
-      dopo(giaAperto ? 0 : 1000, function () { guarda(stanza.oggetti.felpa, 'LA FELPA GIALLA', PENSA.felpa, { dimensione: 0.18 }); });
+      // (fase 143) la può indossare, o rimettere a posto (src/felpa.js)
+      dopo(giaAperto ? 0 : 1000, function () {
+        const su = PZ.felpa.addosso(), t0 = performance.now();
+        guarda(stanza.oggetti.felpa, 'LA FELPA GIALLA', su ? PENSA.felpaAddosso : PENSA.felpa, { dimensione: 0.18, tasto: su ? 'TOGLI' : 'INDOSSA',
+          tocca: function () {
+            if (performance.now() - t0 < 400) return;                    // il tasto che ha aperto l'armadio, tenuto premuto, non conta
+            PZ.felpa.indossa(!su); stanza.mostraFelpa(su); if (PZ.audio.felpa) PZ.audio.felpa();
+            esamina.chiudi(true); if (!su) parla(PENSA.felpaAddosso, 3800);
+          } });
+      });
     }
 
     // (fase 25) LE CHAT, in stile WhatsApp e già tutte arrivate quando apri il telefono.
@@ -370,6 +379,7 @@
       stato.versoStrada = true; stato.modale = true; stato.iniziato = true;
       ['btn', 'joy', 'aiuto', 'didascalia', 'telefono', 'primo'].forEach(function (id) { $(id).style.display = 'none'; });
       if (test) { $('slot').classList.add('pieno'); $('invNome').textContent = 'PIETRA D\'AMBRA  \u2713'; }
+      PZ.felpa.inStrada(arcade ? 'arcade' : test ? 'ripresa' : 'nuova');   // (fase 143)
       const pass = $('passaggio');
       pass.style.display = 'flex'; void pass.offsetWidth; pass.classList.add('visibile');
       dopo(test ? 350 : 900, function () {
@@ -465,6 +475,7 @@
       stato.iniziato = true; PZ.audio.avvia(); $('avvio').style.display = 'none'; PZ.salva.persisti();
       if (PZ.audio.menu) PZ.audio.menu.ferma(2);          // (fase 89) la musica del menu sfuma
       if (vuoleStrada()) { vaiInStrada(true); return; }
+      PZ.felpa.daCapo(); stanza.mostraFelpa(true);
       caricamento(function () {
         musicaStanza();
         setTimeout(function () { $('aiuto').style.opacity = 0; }, 6000);

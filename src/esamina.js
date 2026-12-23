@@ -80,6 +80,7 @@ PZ.creaEsamina = function (o) {
     elTitolo.textContent = op.titolo || ''; elPensiero.textContent = op.pensiero || '';
     tocca = op.tocca || null; sospeso = false;                         // (fase 61) toccare un punto (lo schermo)
     elAiuto.innerHTML = op.aiuto || AIUTO;
+    btnApri.textContent = op.tasto || 'APRI';
     btnApri.style.display = tocca ? '' : 'none';                        // (fase 62) APRI solo se c'è qualcosa da aprire
     el.classList.add('vis'); aperto = true; dopo = op.dopo || null; tAperto = performance.now();
     luce.intensity = 1.5 * (PZ.grafica && PZ.grafica.gl2() ? 0.55 : 1); luce2.intensity = 0.7 * (PZ.grafica && PZ.grafica.gl2() ? 0.55 : 1);
