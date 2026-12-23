@@ -512,7 +512,7 @@
     function aggiornaArcadeBtn() {
       const ok = !!(PZ.arcade && PZ.creaCorsa && PZ.arcade.sbloccata());
       arcBtn.classList.toggle('bloccato', !ok);
-      $('classificaBtn').classList.toggle('vis', ok);
+      $('classificaBtn').classList.add('vis');                   // (fase 141) la classifica la vedono tutti, anche a storia non finita
     }
     aggiornaArcadeBtn();
     function avviaArcade() {

@@ -2,7 +2,7 @@
 // su un altro browser o telefono. Non serve internet: nel codice ci sono davvero i dati (Arcade sbloccata, storia a che
 // punto, record dell'Arcade, nickname, prova dei comandi già fatta) più un controllo contro gli errori di battitura.
 // Vale per i progressi del momento in cui si crea. Ripristinare non fa mai perdere niente: resta sempre il migliore tra
-// quello che c'è sul telefono e quello del codice. Il record ripristinato resta sul telefono, non va nella classifica online.
+// quello che c'è sul telefono e quello del codice. (fase 141) Il record ripristinato va anche nella classifica online.
 //   PZ.codice.crea() -> 'ABCD-EFGH-...' (null se non c'è ancora niente)   PZ.codice.ripristina(testo) -> { ok, righe } 
 //   link: https://.../amberbound/#codice=ABCD-EFGH-...
 PZ.codice = (function () {
@@ -16,7 +16,7 @@ PZ.codice = (function () {
 
   function stato() {
     const A = PZ.arcade, s = PZ.salva.leggi();
-    return { arcade: A.sbloccata(), storia: s, record: Math.floor(A.record()), nick: A.nickname(), guida: PZ.avvisi.visto('guida') };
+    return { arcade: A.sbloccata(), storia: s, record: Math.floor(A.recordDi(A.nickname())), nick: A.nickname(), guida: PZ.avvisi.visto('guida') };
   }
   function crea() {
     const S = stato(); if (!S.arcade && !S.storia && !S.record) return null;
@@ -53,7 +53,9 @@ PZ.codice = (function () {
     if (d.arcade && !S.arcade) { PZ.arcade.sblocca(); righe.push('ARCADE SBLOCCATA'); }
     if (d.storia && valore(d.storia) > valore(S.storia)) { PZ.salva.scrivi(d.storia); righe.push(d.storia.tappa === 'finale' ? 'STORIA: ALLA SCOGLIERA' : 'STORIA: ' + d.storia.f + ' / ' + ob + ' FRAMMENTI'); }
     if (d.nick && !S.nick) PZ.arcade.ricordaNick(d.nick);
-    if (d.record > S.record) { PZ.arcade.riporta(d.nick || S.nick, d.record); righe.push('RECORD: ' + d.record + ' M'); }
+    // (fase 141) il record torna al suo nome, anche se su questo telefono qualcun altro ha fatto di più
+    const suo = d.nick || S.nick;
+    if (d.record > PZ.arcade.recordDi(suo)) { PZ.arcade.riporta(suo, d.record); righe.push('RECORD: ' + d.record + ' M'); }
     if (d.guida && !S.guida) PZ.avvisi.segna('guida');
     return { ok: true, righe: righe };
   }

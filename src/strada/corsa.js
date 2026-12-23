@@ -677,11 +677,18 @@ PZ.creaCorsa = function (opz) {
   // salva la corsa in classifica (una volta sola): con SALVA, Invio, RIPROVA o MENU
   function salvaCorsa() {
     if (!ARC.attiva || corsaSalvata || S.fase !== 'morte') return;
-    corsaSalvata = true;
+    corsaSalvata = true; ARC.nonSospesa();
     const r = ARC.aggiungi(uiA.nick.value, S.punti, PZ.raccolta.totale);
     uiA.riga.classList.add('salvato');
     ARC.mostra(uiA.lista, r.id);
   }
+
+  // (fase 141) chi chiude il gioco senza premere SALVA non perde il record: uscendo si mette da parte la corsa con il nome
+  // scritto, e si salva alla prossima apertura. Se invece torna qui, può ancora cambiare nome e salvare come sempre.
+  function mettiDaParte() { if (ARC.attiva && !corsaSalvata && S.fase === 'morte') ARC.sospendi(uiA.nick.value, S.punti, PZ.raccolta.totale); }
+  window.addEventListener('pagehide', mettiDaParte);
+  window.addEventListener('pageshow', function (e) { if (e.persisted) ARC.nonSospesa(); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) mettiDaParte(); else ARC.nonSospesa(); });
 
   // ---------- Telecamera: segue il ragazzo; ogni tanto si gira a guardare il demone ----------
   const cg = { pos: new THREE.Vector3(), guarda: new THREE.Vector3() }, vg = new THREE.Vector3(), gg = new THREE.Vector3();

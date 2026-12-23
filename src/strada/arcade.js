@@ -28,6 +28,16 @@ PZ.arcade = (function () {
     return L.filter(function (v) { return v && typeof v.m === 'number'; }).sort(function (a, b) { return b.m - a.m || a.d - b.d; });
   };
   A.record = function () { const L = A.classifica(); return L.length ? L[0].m : 0; };
+  // (fase 141) il record di UN nome (senza nome: il migliore del telefono)
+  A.recordDi = function (n) { if (!n) return A.record(); const v = A.classifica().find(function (x) { return x.n === n; }); return v ? v.m : 0; };
+  // (fase 141) corsa finita ma non ancora salvata: se il gioco viene chiuso adesso, si salva alla prossima apertura
+  const K_SOSPESA = 'ambra.corsa.sospesa';
+  A.sospendi = function (nome, metri, frammenti) { scrivi(K_SOSPESA, JSON.stringify({ n: nome, m: Math.floor(metri), f: frammenti || 0 })); };
+  A.nonSospesa = function () { try { localStorage.removeItem(K_SOSPESA); } catch (e) {} };
+  setTimeout(function () {
+    let v = null; try { v = JSON.parse(leggi(K_SOSPESA) || 'null'); } catch (e) {}
+    A.nonSospesa(); if (v && v.m > 0) A.aggiungi(v.n, v.m, v.f);
+  }, 0);
   A.nickname = function () { return leggi(K_NICK) || ''; };
   // pulisce il nome: maiuscolo, niente simboli strani, al massimo 12 caratteri
   A.pulisci = function (n) { return String(n || '').toUpperCase().replace(/[^A-Z0-9ÀÈÉÌÒÙ _.\-]/g, '').replace(/\s+/g, ' ').trim().slice(0, 12); };
@@ -51,12 +61,13 @@ PZ.arcade = (function () {
     if (PZ.online) PZ.online.invia(nome, v.m, v.f);                     // (fase 65) anche online
     return { id: v.id, posizione: L.indexOf(v) + 1, nuovo: true };
   };
-  // (fase 140) dal codice personale: il record torna nella classifica di QUESTO telefono (non online)
+  // (fase 140-141) dal codice personale: il record torna nella classifica di questo telefono e in quella online
   A.ricordaNick = function (n) { n = A.pulisci(n); if (n) scrivi(K_NICK, n); };
   A.riporta = function (nome, metri) {
     nome = A.pulisci(nome) || 'ANONIMO'; const L = A.classifica().filter(function (x) { return nome === 'ANONIMO' || x.n !== nome || x.m > metri; });
     L.push({ id: 'cod' + Date.now().toString(36), n: nome, m: Math.floor(metri), f: 0, d: Date.now() }); L.sort(function (a, b) { return b.m - a.m || a.d - b.d; });
     listaRiserva = L.slice(0, SALVATI); scrivi(K_CLASSIFICA, JSON.stringify(listaRiserva));
+    if (PZ.online) PZ.online.invia(nome, Math.floor(metri), 0);
   };
   // (fase 65) scrive la classifica: prima quella del dispositivo (subito), poi, se arriva, quella ONLINE di tutti
   let giro = 0;

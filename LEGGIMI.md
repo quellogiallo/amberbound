@@ -270,7 +270,7 @@ Il gioco è completo dall'inizio alla fine. Per la versione da pubblicare: in `c
 ## (fase 65) Classifica online (Firebase)
 La classifica della modalità ARCADE ora è **mondiale**: i nickname e i metri di tutti i giocatori finiscono nel database Firebase del progetto `ambra-7e8ad`.
 - File: `src/strada/online.js` (collegamento a Firebase), chiavi in `src/config.js` (sezione `firebase`), regole di sicurezza in `firestore.rules`.
-- Ogni dispositivo entra in modo anonimo e ha **un solo record**: il suo migliore. Una corsa peggiore non lo sostituisce; cambiando nickname cambia il nome del record.
+- (fase 141) Ogni **nickname** ha il suo record, il migliore, anche se più persone giocano dallo stesso telefono. Senza internet il record resta in attesa sul telefono e parte da solo appena si può. La classifica si apre dal menu anche a storia non finita; l'Arcade resta da sbloccare.
 - Sotto la classifica compare **CLASSIFICA MONDIALE** (online), **COLLEGAMENTO...** (sta caricando) o **OFFLINE · SOLO QUESTO DISPOSITIVO** (niente internet: si vede la classifica salvata sul dispositivo, come prima).
 - Aprendo `index.html` con il doppio clic (indirizzo `file://`) la classifica online è spenta: funziona solo dal sito pubblicato (`quellogiallo.github.io/amberbound`).
 - Per cancellare un nome dalla classifica: console Firebase → Firestore Database → raccolta `classifica` → elimina il documento.
