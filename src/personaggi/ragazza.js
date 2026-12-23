@@ -127,14 +127,16 @@ PZ.creaRagazza = function (scena, posa, seme, opzioni) {
       { lati: 14, irregolare: 0.003, seme: 72 + s }), manica);
     // (fase 134) mano vera: palmo, quattro dita in due segmenti e il pollice. Rilassata, appena chiusa
     pezzo(polso, L([{ h: 0.02, rx: 0.022, rz: 0.017 }, { h: -0.012, rx: 0.025, rz: 0.016 }, { h: -0.045, rx: 0.034, rz: 0.015 }, { h: -0.078, rx: 0.033, rz: 0.0125 }, { h: -0.088, rx: 0.026, rz: 0.009 }], { lati: 12, esp: 2.5, seme: 74 + s }), pelle);
+    // (fase 137) il pollice era dal lato sbagliato rispetto al palmo (mani scambiate): ora la sinistra è una sinistra e la
+    // destra una destra. Il palmo guarda verso +z dell'osso; nelle pose in piedi il polso lo gira verso il corpo
     const cu = posa === 'distesa' ? 0.5 : posa === 'braccia' ? 0.12 : posa === 'piedi' ? 0.1 : 0.32;
     [[0.023, 0.052, 1.1], [0.008, 0.058, 1], [-0.008, 0.054, 1.08], [-0.023, 0.043, 1.25]].forEach(function (d, k) {
-      const a = gruppo(polso, s * -d[0], -0.083, 0); a.rotation.set(-cu * 0.6 * d[2], 0, s * -d[0] * 3.2);
+      const a = gruppo(polso, s * d[0], -0.083, 0); a.rotation.set(-cu * 0.6 * d[2], 0, s * d[0] * 3.2);
       pezzo(a, L([{ h: 0.008, rx: 0.0078, rz: 0.0078 }, { h: -d[1] * 0.28, rx: 0.0072, rz: 0.0072 }, { h: -d[1] * 0.52, rx: 0.0068, rz: 0.0068 }], { lati: 7, seme: 90 + k }), pelle);
       const b = gruppo(a, 0, -d[1] * 0.5, 0); b.rotation.set(-cu * 1.2 * d[2], 0, 0);
       pezzo(b, L([{ h: 0.006, rx: 0.0066, rz: 0.0068 }, { h: -d[1] * 0.3, rx: 0.006, rz: 0.006 }, { h: -d[1] * 0.46, rx: 0.0046, rz: 0.0046 }, { h: -d[1] * 0.5, rx: 0.0015, rz: 0.0015 }], { lati: 7, seme: 94 + k }), pelle);
     });
-    const po = gruppo(polso, s * -0.026, -0.03, -0.004); po.rotation.set(-0.45, 0, s * -0.62);
+    const po = gruppo(polso, s * 0.026, -0.03, -0.004); po.rotation.set(-0.45, 0, s * 0.62);
     pezzo(po, L([{ h: 0.012, rx: 0.011, rz: 0.011 }, { h: -0.02, rx: 0.0098, rz: 0.0095 }, { h: -0.042, rx: 0.0082, rz: 0.0078 }, { h: -0.056, rx: 0.0055, rz: 0.005 }, { h: -0.06, rx: 0.0015, rz: 0.0015 }], { lati: 8, seme: 98 }), pelle);
     // gamba: nuda e pallida sotto la gonna, scarpette scure
     pezzo(anca, L([{ h: 0.02, rx: 0.066, rz: 0.07 }, { h: -0.08, rx: 0.065, rz: 0.069 }, { h: -0.2, rx: 0.056, rz: 0.06 }, { h: -0.32, rx: 0.046, rz: 0.049 }, { h: -0.385, rx: 0.0415, rz: 0.0445 }, { h: -0.41, rx: 0.0405, rz: 0.0435 }],
@@ -285,7 +287,7 @@ PZ.creaRagazza = function (scena, posa, seme, opzioni) {
     ['sx', 'dx'].forEach(function (n) {
       const a = A[n];
       a.anca.rotation.set(0, 0, -a.s * 0.02); a.ginocchio.rotation.set(0.03, 0, 0); a.caviglia.rotation.set(-0.03, 0, 0);
-      a.spalla.rotation.set(0.04, 0, a.s * 0.05); a.gomito.rotation.set(-0.06, 0, 0); a.polso.rotation.set(0, 0, a.s * 0.1);
+      a.spalla.rotation.set(0.04, 0, a.s * 0.05); a.gomito.rotation.set(-0.06, 0, 0); a.polso.rotation.set(0, -a.s * 1.3, a.s * 0.1);
     });
     busto.rotation.set(-0.03, 0, 0);
     testa.rotation.set(0.12, 0, 0.42);
@@ -296,7 +298,7 @@ PZ.creaRagazza = function (scena, posa, seme, opzioni) {
     ['sx', 'dx'].forEach(function (n) {
       const a = A[n];
       a.anca.rotation.set(0.02, 0, -a.s * 0.03); a.ginocchio.rotation.set(0.05, 0, 0); a.caviglia.rotation.set(-0.06, 0, 0);
-      a.spalla.rotation.set(-1.3, -a.s * 0.12, a.s * 0.12); a.gomito.rotation.set(-0.25, 0, 0); a.polso.rotation.set(0.2, 0, 0);
+      a.spalla.rotation.set(-1.3, -a.s * 0.12, a.s * 0.12); a.gomito.rotation.set(-0.25, 0, 0); a.polso.rotation.set(0.2, -a.s * 1.3, 0);
     });
     busto.rotation.set(0.1, 0, 0);
     testa.rotation.set(0.05, 0, -0.1);
@@ -307,7 +309,7 @@ PZ.creaRagazza = function (scena, posa, seme, opzioni) {
       const a = A[n];
       a.anca.rotation.set(0.02, 0, -a.s * 0.03); a.ginocchio.rotation.set(0.05, 0, 0); a.caviglia.rotation.set(-0.06, 0, 0);
     });
-    A.sx.spalla.rotation.set(0.05, 0, 0.12); A.sx.gomito.rotation.set(-0.15, 0, 0);            // braccio sinistro lungo il fianco
+    A.sx.spalla.rotation.set(0.05, 0, 0.12); A.sx.gomito.rotation.set(-0.15, 0, 0); A.sx.polso.rotation.y = -1.3;            // braccio sinistro lungo il fianco
     A.dx.spalla.rotation.set(-0.15, 0, -2.35); A.dx.gomito.rotation.set(0, 0, -0.5);            // il destro alzato: saluta
     testa.rotation.set(0.08, 0, 0.16);                               // testa inclinata, guarda il ragazzo
     animati = [testa, A.dx.gomito];

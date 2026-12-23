@@ -109,8 +109,8 @@ PZ.creaSfondoMenu = function (renderer) {
       a.caviglia.rotation.set(-0.08 + 0.25 * Math.max(0, Math.sin(f - 0.6)), 0, 0);
     });
     // il braccio sinistro verso di lui (le mani unite), il destro che oscilla piano
-    O.A.sx.spalla.rotation.set(-0.12, 0, 0.36); O.A.sx.gomito.rotation.set(-0.12, 0, 0); O.A.sx.polso.rotation.set(0, 0, -0.2);
-    O.A.dx.spalla.rotation.set(0.22 * Math.sin(fase), 0, -0.06); O.A.dx.gomito.rotation.set(-0.12 - 0.08 * Math.max(0, -Math.sin(fase)), 0, 0); O.A.dx.polso.rotation.set(0, 0, 0.1);
+    O.A.sx.spalla.rotation.set(-0.12, 0, 0.36); O.A.sx.gomito.rotation.set(-0.12, 0, 0); O.A.sx.polso.rotation.set(0, -1.3, -0.2);
+    O.A.dx.spalla.rotation.set(0.22 * Math.sin(fase), 0, -0.06); O.A.dx.gomito.rotation.set(-0.12 - 0.08 * Math.max(0, -Math.sin(fase)), 0, 0); O.A.dx.polso.rotation.set(0, 1.3, 0.1);
     O.busto.rotation.set(-0.02, -0.05 * s, 0);
     O.testa.rotation.set(0.04, 0.22, 0.1);                   // guarda un poco verso di lui
     lei.gruppo.updateMatrixWorld(true);

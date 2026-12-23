@@ -494,7 +494,13 @@ PZ.creaRagazzo = function (scena) {
   // "riserva" (facoltativa) è una seconda direzione per il gomito: entra in gioco, dolcemente, solo quando l'arto
   // punta quasi esattamente verso "polo" (per esempio la mano appoggiata a terra dietro di sé mentre si siede).
   // Lì "polo" non indica più da che parte piegare e l'arto, senza riserva, ruoterebbe di mezzo giro di colpo.
+  const vB2 = new THREE.Vector3(), SU = new THREE.Vector3(0, 1, 0);
+  let dirConferma = null;
   const vR = new THREE.Vector3(), poloEff = new THREE.Vector3(), vPa = new THREE.Vector3();
+  // (fase 137) v ruota verso b (tutti e due perpendicolari all'asse) di "ang" radianti al massimo, sempre attorno all'asse:
+  // con la media semplice, se i due erano opposti, non si muoveva più e la mano restava girata al contrario
+  const vG = new THREE.Vector3();
+  function versoAsse(v, da, b, asse, ang) { const s = vG.crossVectors(da, b).dot(asse) < 0 ? -1 : 1; return v.copy(da).applyAxisAngle(asse, s * ang).normalize(); }
   function raggiungi(a, bersaglio, polo, riserva, palmo) {
     a.sup.parent.updateMatrixWorld(true);
     a.sup.getWorldPosition(vA);
@@ -555,7 +561,7 @@ PZ.creaRagazzo = function (scena) {
           if (vPa.lengthSq() < 1e-6) vPa.copy(vR);
           vPa.normalize();
           const ang = vPa.angleTo(vR);
-          if (ang > 0.14) vPa.copy(vR).lerp(vPa, 0.14 / ang).normalize();
+          if (ang > 0.14) { vB2.copy(vPa); versoAsse(vPa, vR, vB2, vY, 0.14); }
         }
       }
       if (!a.pOra) { a.pOra = new THREE.Vector3(); a.yOra = new THREE.Vector3(); }
@@ -604,6 +610,13 @@ PZ.creaRagazzo = function (scena) {
       raggiungi(gambe[n], s.piedi[n], pg ? polo.copy(pg).normalize() : polo.set(lato * 0.12, 0.35, 1).normalize().applyQuaternion(qR));
       orientaPiede(gambe[n], avanti, s.punte ? s.punte[n] : 0);
     });
+    // (fase 137) quando si gira, gomiti e polsi ricordati girano con lui: prima restavano fermi nella stanza e, se si voltava
+    // in fretta, i palmi finivano rovesciati
+    if (dirConferma !== null && s.dir !== dirConferma) {
+      const giro = s.dir - dirConferma; dirConferma = s.dir;
+      [braccia.sx, braccia.dx].forEach(function (a) { [a.wPrima, a.uPrima, a.pPrima, a.yPrima].forEach(function (v) { if (v) v.applyAxisAngle(SU, giro); }); });
+    }
+    if (dirConferma === null) dirConferma = s.dir;
     busto.getWorldQuaternion(qR);
     qI.copy(qR).invert();
     ['sx', 'dx'].forEach(function (n) {
